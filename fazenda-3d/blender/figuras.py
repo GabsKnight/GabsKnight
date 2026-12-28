@@ -1,4 +1,4 @@
-"""Figuras com mais polígonos: o médico da peste (mercador) e o cavalo de tração. Origem nos pés, frente para +z."""
+"""Figuras com mais polígonos: o médico da peste (mercador). O cavalo está em cavalo.py. Origem nos pés, frente para +z."""
 from pecas import *
 
 def tubo(P, n, c, layer=PLAIN, side=(1, 0, 0), caps=(1, 1), mod=None, ink=(), j=.05, sq=1.0, var=.035):
@@ -133,75 +133,3 @@ def medico():
             tubo([(0, .01, 0, .125, .132), (0, .07, 0, .118, .125), (0, .135, 0, .112, .118), (0, .147, 0, .1, .106)], 18, ARD2, CLOTH, caps=(0, 1), ink=(2,)); tubo([(0, .014, 0, .13, .137), (0, .05, 0, .126, .133)], 18, ARDE, GRAIN, caps=(0, 0), ink=(1,)); box(.05, .038, .012, .0, .033, .136, 0x8d8f8c, METAL)
     return [float(v) for v in world((0, 1.6, -.01))]
 
-PELO, PELO2, CASCO, FRANJA = 0x23252e, 0x191a21, 0x4a2f24, 0xe9e3d8
-ARREIO, SELA, OURO, OURO2, OURO3 = 0x6a3a22, 0x482818, 0xeaa53a, 0xb9741f, 0x8f5518
-PRATA, PRATA2 = (0xe4e5ea, 0xc6cad4, 0xb4bac8), (0x8d94a6, 0x7c8397)
-def lasca(P, w, c, side=(1, 0, 0), fino=.3):
-    """mecha facetada: losango comprido que termina em ponta"""
-    n = len(P); f = [.55, .95, 1.05, .85, .6, .4]; tubo([(*p, w * (f[min(i, 5)] if i < n - 1 else .05), w * fino * (f[min(i, 5)] if i < n - 1 else .05)) for i, p in enumerate(P)], 4, c, PLAIN, side, j=.05, var=.09)
-def cavalo():
-    """cavalo de tração de desfile, preto de crina prateada, em planos grandes: 'c_corpo', 'c_pescoco', 'c_cauda'; devolve os pontos de giro"""
-    PV = dict(sq=.86, var=.3, j=.03); prata = lambda: PRATA[int(rnd(0, len(PRATA) - .01))]
-    with into('c_corpo'):
-        T = [(0, 1.27, -1.2, .1, .13), (0, 1.27, -1.08, .27, .3), (0, 1.27, -.82, .37, .385), (0, 1.23, -.5, .37, .365), (0, 1.19, -.12, .375, .37), (0, 1.2, .28, .37, .42), (0, 1.22, .6, .35, .43), (0, 1.2, .84, .27, .34), (0, 1.17, 1.0, .13, .17)]
-        tubo(T, 8, PELO, PLAIN, **PV)
-        for s in (-1, 1):
-            # coxas e paletas, punho do joelho, franja branca, casco
-            tubo([(s * .19, 1.46, .5, .1, .15), (s * .25, 1.22, .57, .16, .215), (s * .24, .98, .58, .15, .19), (s * .22, .68, .575, .118, .135)], 8, PELO, PLAIN, **PV)
-            tubo([(s * .19, 1.45, -.74, .13, .24), (s * .25, 1.2, -.74, .18, .28), (s * .24, .97, -.8, .16, .22), (s * .22, .68, -.9, .118, .14)], 8, PELO, PLAIN, **PV)
-            for z in (.575, -.9):
-                x = s * .215; tubo([(x, .775, z, .12, .14), (x, .72, z, .155, .175), (x, .61, z, .147, .167), (x, .565, z, .11, .125)], 8, PELO2, PLAIN, ink=(1, 2), **PV)
-                tubo([(x, .6, z, .098, .112), (x, .42, z, .112, .13), (x, .25, z, .142, .168), (x, .13, z + .005, .163, .196)], 8, FRANJA, PLAIN, caps=(0, 0), sq=.86, var=.07, j=.02)
-                for i in range(8): # pontas da franja sobre o casco
-                    a = 2 * PI * (i + .5) / 8; q = lambda r, k=1.18: (x + math.cos(a) * r, z + math.sin(a) * r * k); u, v = q(.128), q(.158); w = q(.162); lasca([(u[0], .36, u[1]), (v[0], .2, v[1]), (w[0], .13, w[1]), (w[0], rnd(.05, .09), w[1])], .075, FRANJA, side=(-math.sin(a), 0, math.cos(a)))
-                tubo([(x, 0, z + .02, .168, .2), (x, .15, z + .005, .135, .162)], 8, CASCO, PLAIN, ink=(0,), sq=.86, var=.1)
-        # arreio: anéis e mantas seguem a seção do tronco
-        def sec(z, f):
-            i = max(k for k in range(len(T) - 1) if T[k][2] <= z); t = (z - T[i][2]) / (T[i + 1][2] - T[i][2]); m = [T[i][k] + (T[i + 1][k] - T[i][k]) * t for k in range(5)]; return m[1], m[3] * f + .01, m[4] * f + .01
-        def cinta(z, w, c=ARREIO, f=1.03): tubo([(0, sec(z - w / 2, f)[0], z - w / 2, *sec(z - w / 2, f)[1:]), (0, sec(z + w / 2, f)[0], z + w / 2, *sec(z + w / 2, f)[1:])], 8, c, GRAIN, caps=(0, 0), ink=(0, 1), sq=.86)
-        def manta(z0, z1, c, f, a0=-.02): # só a metade de cima
-            for za, zb in ((z0, (z0 + z1) / 2), ((z0 + z1) / 2, z1)):
-                A, B = ([(math.copysign(abs(math.cos(a)) ** .86, math.cos(a)) * r[1], r[0] + math.copysign(abs(math.sin(a)) ** .86, math.sin(a)) * r[2], z) for a in (a0, PI / 4, PI / 2, 3 * PI / 4, PI - a0)] for r, z in ((sec(za, f), za), (sec(zb, f), zb)))
-                for k in range(4): face([A[k], A[k + 1], B[k + 1], B[k]], [(0, 0), (.4, 0), (.4, .4), (0, .4)], hexc(c) * (1 + rnd(-.06, .06)), GRAIN); [line(A[k], A[k + 1])] if za == z0 else line(B[k], B[k + 1])
-        manta(-.46, .16, OURO, 1.045, .06); manta(-.44, .14, SELA, 1.06, .1)
-        for z in (-.36, -.15, .06):
-            cinta(z, .06, f=1.075); y, a, b = sec(z, 1.085)
-            for s in (-1, 1): box(.03, .13, .1, s * (a + .005), y - .01, z, OURO, PLAIN); box(.034, .07, .045, s * (a + .008), y - .01, z, SELA, PLAIN, ink=False); box(.03, .035, .09, s * (a * .84), y + b * .72, z, OURO2, PLAIN, rz=s * .7, ink=False)
-        cinta(-.86, .055, f=1.02)
-        with at(0, 1.6, -.02): box(.24, .07, .22, 0, .02, 0, ARREIO, GRAIN, taper=.8); [argola(s * .08, .085, 0, .03, .008, OURO, ry=PI / 2, n=6) for s in (-1, 1)]
-        for s in (-1, 1):
-            tubo([(s * .4, 1.24, -.4, .035, .014), (s * .405, 1.23, -.84, .035, .014), (s * .33, 1.2, -1.1, .035, .014), (0, 1.18, -1.225, .035, .014)], 4, ARREIO, GRAIN, side=(0, 1, 0)); argola(s * .41, 1.08, .06, .055, .014, OURO2, ry=PI / 2, n=6)
-            # peitoral em V, com cravos dourados
-            V = [(s * .4, 1.33, .12), (s * .4, 1.29, .52), (s * .315, 1.19, .83), (s * .16, 1.09, 1.0), (0, 1.02, 1.055)]
-            tubo([(*p, .062, .026) for p in V], 4, OURO2, PLAIN, side=(0, 1, 0)); tubo([(p[0] * 1.012, p[1], p[2] + .006, .046, .036) for p in V], 4, ARREIO, GRAIN, side=(0, 1, 0))
-            for a, b in zip(V, V[1:]):
-                for t in (.2, .7): p = np.array(a) * (1 - t) + np.array(b) * t; d = np.array([s * max(.05, abs(p[0])) * 1.2, 0, max(0, p[2] - .45)]); d /= np.linalg.norm(d); blob(.018, .018, .018, *(p + d * .036), OURO, PLAIN, 0, ry=0, j=0)
-        with at(0, 1.0, 1.085, 0, .12, PI / 4): box(.215, .215, .04, 0, 0, 0, OURO, PLAIN); box(.165, .165, .02, 0, 0, .018, OURO3, PLAIN); [box(.05, .05, .02, x * .038, y * .038, .03, OURO, PLAIN, ink=False) for x in (-1, 1) for y in (-1, 1)]
-    with into('c_pescoco'):
-        N_ = [(0, 1.16, .5, .28, .36), (0, 1.45, .69, .23, .33), (0, 1.75, .83, .185, .275), (0, 2.02, .93, .15, .215), (0, 2.2, 1.0, .115, .16)]; tubo(N_, 8, PELO, PLAIN, **PV)
-        H = [(0, 2.33, .94, .07, .08), (0, 2.27, 1.02, .128, .18), (0, 2.14, 1.13, .14, .205), (0, 2.0, 1.25, .118, .16), (0, 1.87, 1.36, .096, .125), (0, 1.77, 1.445, .1, .118), (0, 1.68, 1.52, .096, .104), (0, 1.645, 1.55, .062, .066)]; tubo(H[:5], 8, PELO, PLAIN, caps=(1, 0), **PV); tubo(H[4:], 8, PELO2, PLAIN, caps=(0, 1), **PV)
-        for s in (-1, 1):
-            tubo([(s * .07, 2.3, .97, .05, .035), (s * .09, 2.42, .975, .064, .04), (s * .085, 2.58, 1.0, .004, .004)], 4, PELO, PLAIN, var=.1); tubo([(s * .072, 2.32, 1.0, .026, .012), (s * .088, 2.42, 1.006, .03, .01), (s * .085, 2.53, 1.01, .003, .003)], 4, 0x4a4048, PLAIN)
-            with at(s * .137, 2.115, 1.2, s * .28, -.1): blob(.02, .036, .042, 0, 0, 0, 0x0b0a0c, PLAIN, 1, ry=0, j=0); blob(.005, .009, .009, s * .016, .014, .014, 0xdfe6ea, GLOW, 0, ry=0, j=0); box(.03, .016, .12, 0, .044, 0, PELO2, PLAIN, rx=-.35, ink=False)
-            blob(.012, .022, .02, s * .06, 1.715, 1.575, 0x08080a, PLAIN, 0, ry=0, j=0)
-            # cabeçada larga com argola sextavada
-            q = [(s * .1, 2.285, 1.0), (s * .143, 2.17, 1.06), (s * .142, 2.02, 1.15), (s * .118, 1.86, 1.305)]; tubo([(*p, .034, .014) for p in q], 4, ARREIO, GRAIN, side=(0, .6, -.8)); [blob(.012, .012, .012, p[0] + s * .012, p[1], p[2], OURO, PLAIN, 0, ry=0, j=0) for p in q[1:3]]
-            argola(s * .122, 1.835, 1.33, .046, .015, OURO, ry=PI / 2, n=6); argola(s * .146, 2.2, 1.03, .036, .013, OURO, ry=PI / 2, n=6)
-        for t, c, f, l in ((3.95, OURO, 1.1, .034), (3.95, ARREIO, 1.13, .02), (1.55, ARREIO, 1.05, .024)): # focinheira e testeira
-            i = int(t); m = np.array(H[i]) * (1 - t + i) + np.array(H[i + 1]) * (t - i); d = np.array(H[i + 1][:3]) - np.array(H[i][:3]); d = d / np.linalg.norm(d) * l; tubo([(*(m[:3] - d), m[3] * f, m[4] * f), (*(m[:3] + d), m[3] * f, m[4] * f)], 8, c, GRAIN if c == ARREIO else PLAIN, caps=(0, 0), sq=.86, ink=(0, 1))
-        # crina em lâminas: camada de baixo longa e escura, de cima clara; dos dois lados
-        E_ = [np.array(p[:3]) + (0, .5 * p[4], -.86 * p[4]) for p in N_[1:]] + [np.array((0, 2.36, .93))]
-        def crista(t): k = min(t * 4, 3.999); i = int(k); a, b = N_[1:] + [(0, 2.3, .98, .09, .1)], k - i; return E_[i] * (1 - b) + E_[i + 1] * b, a[i][3] * (1 - b) + a[i + 1][3] * b
-        for cam, n, w, L0, L1, sai in ((0, 7, .125, .8, .98, .035), (1, 8, .105, .5, .74, .07)):
-            for s in (-1, 1):
-                for i in range(n):
-                    t = (i + .5 * cam + .2) / n; p, a = crista(min(t, 1)); L = rnd(L0, L1) * (.72 + .28 * t); x = a + sai; fr = .1 - .02 * t
-                    lasca([p + (0, .03, .0), p + (s * x * .62, .015, .04), p + (s * (x + .02), -.14, fr * .75), p + (s * (x + .055 + .05 * (1 - t)), -.14 - L * .45, fr + rnd(-.02, .03)), p + (s * (x + .06 + .09 * (1 - t)), -.14 - L * .78, fr + rnd(-.03, .05)), p + (s * (x + .04 + .1 * (1 - t)), -.14 - L, fr + rnd(-.05, .04))], w * rnd(.9, 1.12), prata() if cam else PRATA2[i % 2], side=(0, 0, 1), fino=.34)
-        for i in range(9): # crista
-            p, a = crista((i + .3) / 9); d = np.array((0, .5, -.86)); lasca([p + (0, .1, .1), p + d * .05 + (0, .02, .0), p + d * .06 - (0, .13, .05), p + d * .02 - (0, .26, .1)], .1, PRATA[i % 3], fino=.7)
-        for x, L, c in ((-.075, .2, 0), (.07, .25, 1), (.0, .33, 2), (.055, .17, 0)): lasca([(x * .5, 2.37, .93), (x * .9, 2.4, 1.05), (x * 1.3, 2.33, 1.2), (x * 1.5 + .02, 2.33 - L * .55, 1.31), (x * 1.6 + .035, 2.33 - L, 1.35)], .075, PRATA[c], fino=.42)
-    with into('c_cauda'):
-        for i in range(12):
-            a = i * 2.4; r = math.sqrt((i + .5) / 12); x, z = math.cos(a) * r * .085, math.sin(a) * r * .06; L = rnd(.8, 1.0) if i > 5 else rnd(.98, 1.12); lasca([(x * .3, 1.43, -1.1), (x * .8, 1.47, -1.24 + z), (x * 1.5, 1.28, -1.37 + z * 1.3), (x * 1.9, .98, -1.42 + z * 1.6), (x * 1.8, .7, -1.38 + z * 1.6), (x * 1.1 + rnd(-.03, .03), 1.45 - L, -1.31 + z)], rnd(.085, .11), prata() if i > 4 else PRATA2[i % 2], fino=.6)
-        cyl(.075, .085, .07, 0, 1.33, -1.33, ARREIO, 6, GRAIN, rx=.35)
-    return [[float(v) for v in world(p)] for p in ((0, 1.42, .6), (0, 1.46, -1.12))]

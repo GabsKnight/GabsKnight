@@ -1,6 +1,7 @@
 """Estrada de terra na mata, com a carruagem-loja do médico da peste (y = 0 na estrada; frente da carruagem para -x)."""
 import base64
 from itens import *
+from cavalo import cavalo
 import kit
 NOME, E, CHAO_LUZ = 'mata', 48.0, 1536
 SOL = dict(energia=4.6, direcao=(.50, .62, -.95), ceu=.62)      # x leste, y norte, z baixo (eixos do Blender): sol baixo, vindo do sudoeste
@@ -148,7 +149,7 @@ def boleia():
     with at(-3.36, 2.05, -.95, -PI / 2): argola(0, .1, .1, .17, .008, FERRO, rx=PI / 2, n=10, sx=1.3); argola(0, 0, .1, .13, .008, FERRO, rx=PI / 2, n=10, sx=1.3); [beam((.22 * math.cos(a), .1, .1 + .17 * math.sin(a)), (.17 * math.cos(a), 0, .1 + .13 * math.sin(a)), .012, FERRO, PLAIN, ink=False) for a in [i * PI / 5 for i in range(10)]]; frasco(.04, .01, .1, 0x5b8f9a, .06, .2); frasco(-.09, .01, .08, 0x8a5a9a, .045, .15)
     # timão, travessa e varais do cavalo
     beam((-4.5, .55, 0), (-5.35, .62, 0), .16, VIGA2); box(.16, .13, 1.75, -5.3, .7, 0, VIGA2); [box(.18, .15, .13, -5.3, .7, s * .72, FERRO, METAL) for s in (-1, 0, 1)]
-    for s in (-1, 1): fio([(-5.25, .72, s * .7), (-5.8, .95, s * .62), (-7.0, 1.1, s * .5), (-7.75, 1.13, s * .47), (-8.05, 1.2, s * .52)], [.055, .05, .045, .04, .03], VIGA2, GRAIN, 7, ink=(0,)); box(.12, .12, .12, -5.8, .95, s * .62, FERRO, METAL); beam((-7.05, 1.07, s * .47), (-7.05, 1.15, s * .4), .03, ARREIO); fio([(-5.3, .72, s * .3), (-6.4, .9, s * .52), (-7.3, 1.1, s * .46)], .013, FERRO, METAL, 4); fio([(-4.0, 1.42, s * .16), (-5.4, 1.62, s * .14), (-6.7, 1.68, s * .1)], .009, ARREIO, n=4)
+    for s in (-1, 1): fio([(-5.25, .72, s * .7), (-5.8, .95, s * .62), (-6.7, 1.1, s * .47), (-7.1, 1.15, s * .45), (-7.45, 1.24, s * .5)], [.055, .05, .045, .04, .03], VIGA2, GRAIN, 7, ink=(0,)); box(.12, .12, .12, -5.8, .95, s * .62, FERRO, METAL); beam((-6.74, 1.05, s * .47), (-6.74, 1.24, s * .37), .035, 0x6b331b); fio([(-5.3, .72, s * .3), (-6.2, .9, s * .5), (-6.95, 1.18, s * .39)], .013, FERRO, METAL, 4); fio([(-4.0, 1.42, s * .16), (-5.4, 1.62, s * .14), (-6.62, 1.63, s * .1)], .009, 0x6b331b, n=4)
 def traseira():
     with at(XT + .12, 0, 0, PI / 2): # grade com carga
         box(2.5, .08, .62, 0, .74, .3, 0x7a5638, PLANK, grain=0); [box(.09, .95, .09, s * 1.18, 1.15, .56, VIGA) for s in (-1, 1)]; [box(2.45, .07, .05, 0, y, .56, VIGA) for y in (1.12, 1.5)]; solid(-1.25, 0, 1.25, .66)
@@ -338,10 +339,10 @@ def build():
     with into('roof'): telhado()
     beira(); vegetacao()
     with at(1.24, F, .42): giro = medico()
-    with at(-6.9, 0, 0, -PI / 2): g1, g2 = cavalo()
+    with at(-6.75, 0, 0, -PI / 2): g1, g2 = cavalo()
     rd = lambda p: [round(float(v), 2) for v in p]; lug = lambda n, p, t, y=0: places.append(dict(n=n, p=rd(p), y=y, t=rd(t)))
-    lug('Estrada', (-13.5, 5.4), (-3, 1.7, 0)); lug('Balcão', (1.24, 2.55), (1.24, 2.05, .3), .31); lug('Dentro da loja', (-.75, -.1), (1.1, 1.9, -.9), F); lug('Canto de morar', (-1.25, -.1), (-2.7, 1.6, .15), F); lug('Cavalo', (-9.3, 2.2), (-7.6, 1.6, 0)); lug('Boleia', (-6.6, 4.4), (-3.6, 1.9, 0)); lug('Fogueira', (2.4, 6.6), (5.6, .7, 8.0)); lug('Carro abandonado', (10.6, 6.4), (14.6, .8, 4.7))
-    uses.append(dict(k='falar', npc='mercador', p=[1.24, 2.3, 1.5], r=2.6, t=['Falar com o mercador'] * 2)); uses.append(dict(k='carinho', npc='cavalo', p=[-8.2, 1.7, 0], r=3.0, t=['Fazer carinho no cavalo'] * 2))
+    lug('Estrada', (-13.5, 5.4), (-3, 1.7, 0)); lug('Balcão', (1.24, 2.55), (1.24, 2.05, .3), .31); lug('Dentro da loja', (-.75, -.1), (1.1, 1.9, -.9), F); lug('Canto de morar', (-1.25, -.1), (-2.7, 1.6, .15), F); lug('Cavalo', (-8.9, 2.1), (-7.0, 1.55, 0)); lug('Boleia', (-6.6, 4.4), (-3.6, 1.9, 0)); lug('Fogueira', (2.4, 6.6), (5.6, .7, 8.0)); lug('Carro abandonado', (10.6, 6.4), (14.6, .8, 4.7))
+    uses.append(dict(k='falar', npc='mercador', p=[1.24, 2.3, 1.5], r=2.6, t=['Falar com o mercador'] * 2)); uses.append(dict(k='carinho', npc='cavalo', p=[-7.7, 1.7, 0], r=2.8, t=['Fazer carinho no cavalo'] * 2))
     n = 193; g_ = np.linspace(-E, E, n); X, Z = np.meshgrid(g_, g_); hh = np.array([height(x, z) for x, z in zip(X.ravel(), Z.ravel())]).reshape(n, n)
-    fig = dict(mercador=dict(p=[1.24, F, .42], partes=dict(n_corpo=None, n_cabeca=giro), cols=[['c', 1.24, .42, .36, F]]), cavalo=dict(p=[-6.9, 0, 0], partes=dict(c_corpo=None, c_pescoco=g1, c_cauda=g2), cols=[['b', -7.1, 0, 1.55, .5, 0, None, 0]], sombra=[-6.95, 0, 1.75, .8]))
+    fig = dict(mercador=dict(p=[1.24, F, .42], partes=dict(n_corpo=None, n_cabeca=giro), cols=[['c', 1.24, .42, .36, F]]), cavalo=dict(p=[-6.75, 0, 0], partes=dict(c_corpo=None, c_pescoco=g1, c_cauda=g2), cols=[['b', -6.8, 0, 1.12, .5, 0, None, 0]], sombra=[-6.6, 0, 1.45, .75]))
     return dict(extent=E, relevo=dict(n=n, d=base64.b64encode((hh * 1000).round().clip(0).astype('<u2').tobytes()).decode()), raio=40, dentro=4.5, som='mata', inicio=dict(p=[-13.5, 5.4], yaw=-1.18, pitch=.0), roads=[dict(p=[rd(q) for q in r['p']], w=r['w'], ruts=r['ruts']) for r in roads], bare=[rd(b) for b in bare], cols=kit.cols, floors=regions, dyn=dyn, uses=uses, halos=halos, places=places, sons=sons, repete=repete, figuras=fig)

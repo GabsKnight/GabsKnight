@@ -43,7 +43,7 @@ Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
 | `blender/*.blend` | Cenas para abrir no Blender |
 | `blender/mapa.py`, `pecas.py`, `texturas.py` | Fazenda e móveis |
 | `blender/mina.py`, `pecas_mina.py`, `texturas_mina.py` | Mineradora, máquinas, minérios e zumbis |
-| `blender/mata.py`, `itens.py`, `figuras.py`, `texturas_mata.py` | Estrada e carruagem, mercadorias, mercador e cavalo |
+| `blender/mata.py`, `itens.py`, `figuras.py`, `cavalo.py`, `texturas_mata.py` | Estrada e carruagem, mercadorias, mercador e cavalo |
 
 ## Alterar um mapa
 
