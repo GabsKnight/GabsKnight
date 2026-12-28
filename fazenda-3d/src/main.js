@@ -79,7 +79,7 @@ const nevoas = []; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28, d = c
 const NF = calmo ? 0 : 70, folhas = new THREE.InstancedMesh(new THREE.PlaneGeometry(.09, .06), new THREE.MeshBasicMaterial({ color: C.folha, side: THREE.DoubleSide }), Math.max(1, NF)); folhas.frustumCulled = false; folhas.count = NF; cena.add(folhas); const fo = [...Array(NF)].map(() => ({ p: new V3(R(-14, 14), R(.2, 5), R(-14, 14)), r: R(6), v: R(.6, 1.3) }));
 
 /* ---------- jogador ---------- */
-const P = { x: D.inicio?.p[0] ?? -2.2, z: D.inicio?.p[1] ?? 11.2, y: 0, vy: 0, yaw: D.inicio?.yaw ?? .25, pitch: D.inicio?.pitch ?? -.02, ar: 0, passo: 0 }, O = { a: 0, e: .92, zoom: 1, x: 0, z: 0 }; let modo = 'intro', tw = 1, de = null, tel = true, fole = 0, chama = 0, farois = 0, ft = 0, energia = 1, sub = 0; P.y = altura(P.x, P.z);
+const P = { x: D.inicio?.p[0] ?? -2.2, z: D.inicio?.p[1] ?? 11.2, y: 0, vy: 0, yaw: D.inicio?.yaw ?? .25, pitch: D.inicio?.pitch ?? -.02, ar: 0, passo: 0 }, O = { a: 0, e: .92, zoom: 1, x: 0, z: 0 }; let modo = 'intro', tw = 1, de = null, tel = true, fole = 0, chama = 0, farois = 0, ft = 0, energia = 1, sub = 0, tregua = 5; P.y = altura(P.x, P.z);
 const eu_ = P, cols = D.cols.map(c => c[0] === 'b' ? { k: 0, x: c[1], z: c[2], hx: c[3], hz: c[4], c: Math.cos(c[5]), s: Math.sin(c[5]), tag: c[6], y: c[7] } : c[0] === 'c' ? { k: 1, x: c[1], z: c[2], r: c[3], y: c[4] } : { k: 2, x: c[1], z: c[2], X: c[3], Z: c[4], y: c[5] });
 const pisos = D.floors.map(f => ({ x: f[0], z: f[1], hx: f[2], hz: f[3], c: Math.cos(f[4]), s: Math.sin(f[4]), y: f[5], t: f[6] }));
 const coberto = pisos.filter(f => f.t);
@@ -119,7 +119,7 @@ function usar() {
   if (!perto) return; const k = perto.k; if (k === 'gerador') { energia ^= 1; som.motor(energia) } else if (k === 'vagonete') { dyn[k].on ^= 1; som.vagonete() } else if (k === 'farois') { farois ^= 1; som.clique() } else if (k === 'fole') { fole = 1; chama = 1; som.fole(); brasas.forEach(f => { f.t = R(-.5, 0); f.p.set(FG.p[0] + R(-.25, .25), FG.p[1] + .2, FG.p[2] + R(-.25, .25)); f.v.set(Math.sin(FG.ry) * R(.2, 1.1) + R(-.4, .4), R(1, 2.8), Math.cos(FG.ry) * R(.2, 1.1) + R(-.4, .4)) }) } else if (k === 'piano') som.piano();
   else { for (const n of [k, perto.also]) if (n) dyn[n].on ^= 1; som.porta(k[0] !== 'p') }
 }
-function irPara(i) { const s = D.places[i]; P.x = s.p[0]; P.z = s.p[1]; P.y = s.y ?? 1; P.ar = 0; P.vy = 0; colidir(); P.y = piso(P.x, P.z, s.y !== undefined ? s.y + .5 : 1)[0]; const dx = s.t[0] - P.x, dz = s.t[2] - P.z; P.yaw = Math.atan2(-dx, -dz); P.pitch = lim(Math.atan2(s.t[1] - P.y - 1.62, Math.hypot(dx, dz)), -1, 1); irModo('andar'); menu(false) }
+function irPara(i) { const s = D.places[i]; P.x = s.p[0]; P.z = s.p[1]; tregua = 5; P.y = s.y ?? 1; P.ar = 0; P.vy = 0; colidir(); P.y = piso(P.x, P.z, s.y !== undefined ? s.y + .5 : 1)[0]; const dx = s.t[0] - P.x, dz = s.t[2] - P.z; P.yaw = Math.atan2(-dx, -dz); P.pitch = lim(Math.atan2(s.t[1] - P.y - 1.62, Math.hypot(dx, dz)), -1, 1); irModo('andar'); menu(false) }
 const menu = o => { $('list').hidden = !o; $('places').setAttribute('aria-expanded', o) };
 $('list').replaceChildren(); D.places.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.n; b.onclick = () => { irPara(i); travar() }; $('list').append(b) });
 const rotSom = () => { $('snd').textContent = som.ligado ? 'Silenciar' : 'Ligar som'; $('snd').setAttribute('aria-pressed', som.ligado) };
@@ -162,7 +162,7 @@ function passo(dt, t) {
   for (const m of fumo) { const q = calmo ? m.userData.t : (m.userData.t + t * .05) % 1, v = .5 + raj * .8; m.position.set(FU[0] + q * q * 4.5 * v + Math.sin(q * 9) * .4 * q, FU[1] + .1 + q * 7.5, FU[2] + q * q * 2 * v + Math.cos(q * 7) * .5 * q); m.scale.setScalar(.55 + q * 2.6); m.rotation.set(q * 3, q * 5, 0); m.material.opacity = .6 * Math.min(1, q * 9) * (1 - q) }
   for (const m of nevoas) { m.position.x = m.userData.x + (calmo ? 0 : Math.sin(t * .07 + m.userData.o) * 5); m.material.opacity = C.bruma.op * (modo === 'andar' ? 1 - sub : .6) }
   folhas.visible = modo === 'andar' && !dentro; if (folhas.visible) { fo.forEach((q, i) => { q.p.x += dt * (.4 + raj * 4.2) * q.v; q.p.z += dt * (.2 + raj * 1.8) * q.v; q.p.y += dt * (Math.sin(t * 2 + q.r) * .8 * raj - .28); if (q.p.y < P.y - 1.5 || Math.abs(q.p.x - P.x) > 15 || Math.abs(q.p.z - P.z) > 15) q.p.set(P.x + R(-14, 9), P.y + R(.4, 5), P.z + R(-14, 12)); M.compose(q.p, Q.setFromEuler(eu.set(t * 3 * q.v + q.r, t * 2 + q.r, 0)), sc1); folhas.setMatrixAt(i, M) }); folhas.instanceMatrix.needsUpdate = true }
-  if (vida) { vida.passo(dt, t, modo === 'andar', dentro); $('susto').style.opacity = modo === 'andar' ? vida.alerta * .85 : 0 }
+  if (vida) { if (modo === 'andar') tregua -= dt; vida.passo(dt, t, modo === 'andar' && tregua < 0, dentro); $('susto').style.opacity = modo === 'andar' ? vida.alerta * .85 : 0 }
   som.quadro(P, P.yaw, raj, dentro, modo !== 'andar')
 }
 if (!cava) for (const n of ['celeiro_a', 'celeiro_b']) dyn[n].on = dyn[n].a = 1; // portas do celeiro começam abertas
@@ -192,6 +192,6 @@ function quadro(n) {
   if (++qn === 60) { const ms = qt / 60; if (ms > 30 && dpr > 1 && !document.hidden) { dpr = Math.max(1, dpr - .25); ren.setPixelRatio(dpr); ren.setSize(innerWidth, innerHeight, false) } qn = qt = 0 } // aparelho lento: baixa a resolução aos poucos
 }
 requestAnimationFrame(quadro);
-const boot = d => { if (d && d.mapa && MAPAS[d.mapa]) abrir(d.mapa, d); else $('menu').hidden = false };
+const boot = d => { if (d && d.mapa && MAPAS[d.mapa]) abrir(d.mapa, d); else { $('start').hidden = true; $('menu').hidden = false } };
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => atual ? atual.estado() : {});
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);

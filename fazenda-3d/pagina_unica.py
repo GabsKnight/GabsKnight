@@ -12,7 +12,8 @@ def embutir(n):
 arq = '\n'.join(embutir(f'{m}/{n}') for m in ('fazenda', 'mina') for n in ('mapa.json', 'texturas.webp', 'chao.webp', 'luzchao.webp', 'luz.webp', 'cena.glb'))
 aviso = """<script>
 // se a biblioteca 3D não carregar, avisa em vez de ficar parado
-addEventListener('error', e => { const m = document.getElementById('msg'), g = document.getElementById('go'), n = document.getElementById('menu'); if (n.hidden && g.hidden && m) { document.getElementById('start').hidden = false; m.textContent = 'Não foi possível carregar o mapa. Verifique a internet e recarregue a página.'; document.getElementById('load').hidden = true } }, true);
+addEventListener('error', e => { if (e.target.tagName && e.target.tagName !== 'SCRIPT') return; // fonte ou imagem que falta não impede o mapa
+  const m = document.getElementById('msg'), g = document.getElementById('go'), n = document.getElementById('menu'); if (n.hidden && g.hidden && m) { document.getElementById('start').hidden = false; m.textContent = 'Não foi possível carregar o mapa. Verifique a internet e recarregue a página.'; document.getElementById('load').hidden = true } }, true);
 </script>
 """
 h = ler('index.html'); alvo = '<script type="module" src="src/main.js"></script>'; assert alvo in h
