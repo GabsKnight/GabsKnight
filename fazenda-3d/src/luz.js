@@ -1,0 +1,65 @@
+// Material único do mapa. A luz foi calculada no Blender e gravada em 3 canais:
+// R = lua e céu, G = lampiões e janelas, B = fogo. Aqui só damos cor e tremulação a cada canal.
+import * as THREE from 'three';
+export const U = {
+  tex: { value: null }, luz: { value: null }, luzChao: { value: null }, chao: { value: null }, ext: { value: 34 }, tempo: { value: 0 }, rajada: { value: .3 },
+  cLua: { value: new THREE.Color(.62, .86, 1.12) }, cLamp: { value: new THREE.Color(1.3, .86, .44) }, cFogo: { value: new THREE.Color(1.55, .62, .2) },
+  nevoa: { value: new THREE.Color(0x22333f) }, dens: { value: .02 }, mao: { value: new THREE.Vector4(0, 0, 0, 0) }, farol: { value: 0 }, farolP: { value: new THREE.Vector3() }, farolD: { value: new THREE.Vector3(1, 0, 0) }, olho: { value: new THREE.Vector3() }
+};
+const VS = `precision highp float;precision highp sampler2D;
+in vec3 position;in vec3 normal;in vec2 uv;
+#ifdef ASSADA
+in vec2 uv1;
+#endif
+in vec4 color;
+#ifdef INST
+in mat4 instanceMatrix;
+#endif
+uniform mat4 modelMatrix,viewMatrix,projectionMatrix;uniform float tempo,rajada,ext;uniform vec3 olho;
+out vec2 vUv,vL;out vec4 vC;out vec3 vN,vP;out float vH;
+void main(){vec4 p=vec4(position,1.);vec3 n=normal;vL=vec2(0.);vH=position.y;
+#ifdef INST
+ mat4 im=modelMatrix*instanceMatrix;vec3 raiz=im[3].xyz;p=im*p;n=mat3(im)*n;vL=(raiz.xz+ext)/(2.*ext);
+ float h=max(0.,p.y-raiz.y);
+ #ifdef VENTO
+ float f=tempo*VENTO_V-raiz.x*.35-raiz.z*.2;float s=(sin(f)*.6+sin(f*2.3+raiz.z)*.3+.45)*(.25+rajada*1.1)*VENTO*h*h;
+ p.x+=s;p.z+=s*.45+sin(f*3.1+position.y*4.)*.12*VENTO*h*rajada;
+ #endif
+#else
+ p=modelMatrix*p;n=mat3(modelMatrix)*n;
+ #ifdef ASSADA
+ vL=uv1;
+ #endif
+#endif
+ vUv=uv;vC=color;vN=normalize(n);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
+const FS = `precision highp float;precision highp sampler2D;precision mediump sampler2DArray;
+in vec2 vUv,vL;in vec4 vC;in vec3 vN,vP;in float vH;out vec4 cor;
+uniform sampler2DArray tex;uniform sampler2D luz,luzChao,chao;uniform vec3 cLua,cLamp,cFogo,nevoa,fixa,olho,farolP,farolD;uniform float dens,tempo,farol;uniform vec4 mao;
+void main(){float cam=floor(vC.a*255.+.5);float trem=1.+.035*sin(tempo*7.+vP.x)+.03*sin(tempo*13.7+vP.z*2.);float ftrem=1.+.09*sin(tempo*9.)+.07*sin(tempo*17.3)+.05*sin(tempo*31.);
+ vec3 c;
+ if(cam>14.5)c=vC.rgb*(.95+.05*trem);
+ else{vec3 alb=vC.rgb,l;
+ #ifdef CHAO
+  alb=texture(chao,vec2(vL.x,vL.y)).rgb*vC.rgb*1.1*texture(tex,vec3(vP.xz*.55,0.)).rgb;l=texture(luzChao,vL).rgb;
+ #else
+  alb*=texture(tex,vec3(vUv,cam)).rgb;
+  #ifdef ASSADA
+   l=texture(luz,vL).rgb;
+  #else
+   #ifdef INST
+    l=texture(luzChao,clamp(vL,0.01,.99)).rgb;l=vec3(max(l.r,.36)*(.62+.38*max(vN.y,0.)+.3*max(dot(vN,normalize(vec3(-.55,.6,-.42))),0.)),l.gb);
+   #else
+    l=fixa*(.7+.3*vN.y);
+   #endif
+  #endif
+ #endif
+  l*=l;l*=4.;// gravada em raiz quadrada, máximo 4
+  vec3 L=cLua*l.r+cLamp*l.g*trem+cFogo*l.b*ftrem;
+  vec3 d=mao.xyz-vP;float q=dot(d,d);L+=vec3(1.1,.8,.5)*mao.w*(.35+.65*max(dot(vN,d)/sqrt(q+.01),0.))/(1.+q*.35);
+  if(farol>0.){vec3 e=vP-farolP;float r=length(e);e/=r;float s=smoothstep(.82,.97,dot(e,farolD));L+=vec3(1.2,1.05,.75)*farol*s*(.25+.75*max(-dot(vN,e),0.))*9./(6.+r*r*.5);}
+  L=L/(1.+.22*L);c=alb*pow(L,vec3(.4545));
+ }
+ float z=length(vP-olho)*dens;c=mix(nevoa,c,exp(-z*z));cor=vec4(c,1.);}`;
+export function material(def = {}, extra = {}) {
+  return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, defines: def, uniforms: { ...U, fixa: { value: new THREE.Vector3(.5, .3, 0) }, ...extra }, side: def.INST ? THREE.DoubleSide : THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
+}

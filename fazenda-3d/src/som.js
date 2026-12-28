@@ -1,0 +1,47 @@
+// Som todo sintetizado: vento, folhas, grilos, coruja, fogo, gerador, moinho, relógio, passos, portas, piano.
+export function criarSom() {
+  let ac, master, fora, abafa, vento, folhas, fones = [], ligado = false, quer = true, t0 = 0;
+  const ruido = (s, f) => { const b = ac.createBuffer(1, ac.sampleRate * s, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = f(i / ac.sampleRate, i); return b };
+  const G = (v, para) => { const g = ac.createGain(); g.gain.value = v; g.connect(para); return g };
+  const F = (tipo, f, q, para) => { const b = ac.createBiquadFilter(); b.type = tipo; b.frequency.value = f; b.Q.value = q; b.connect(para); return b };
+  const loop = (buf, para, rate = 1) => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate; s.connect(para); s.start(0, Math.random() * buf.duration); return s };
+  let branco;
+  // fonte com posição no mapa
+  const fonte = (p, vol, alcance, dentro) => { const pn = ac.createPanner(); pn.panningModel = 'equalpower'; pn.distanceModel = 'linear'; pn.refDistance = 1; pn.maxDistance = alcance; pn.positionX.value = p[0]; pn.positionY.value = p[1]; pn.positionZ.value = p[2]; pn.connect(dentro ? master : fora); return G(vol, pn) };
+  function iniciar(D) {
+    ac = new (window.AudioContext || window.webkitAudioContext)(); master = G(0, ac.destination); abafa = F('lowpass', 18000, .5, master); fora = G(1, abafa);
+    branco = ruido(4, () => Math.random() * 2 - 1);
+    vento = [[260, .7, -.6], [420, 1.2, .6]].map(([f, q, pan]) => { const p = ac.createStereoPanner(); p.pan.value = pan; p.connect(fora); const g = G(0, p), fl = F('bandpass', f, q, g); loop(branco, fl, .7 + Math.random() * .3); return { g, fl, f } });
+    folhas = G(0, fora); loop(branco, F('highpass', 2600, .4, folhas), .8);
+    // grilos: três, cada um com ritmo e lado próprios
+    [[4250, 1.45, 21, -.7, .012], [4680, 1.9, 26, .55, .009], [3900, 2.6, 17, .1, .008]].forEach(([f, per, tr, pan, v]) => { const p = ac.createStereoPanner(); p.pan.value = pan; p.connect(fora); loop(ruido(per * 2, t => { const q = t % per; return q < per * .4 ? Math.sin(t * 6.283 * f) * Math.max(0, Math.sin(q * 6.283 * tr)) * Math.sin(q / (per * .4) * Math.PI) : 0 }), G(v * 2.4, p)) });
+    const u = k => D.uses.find(o => o.k === k).p;
+    let e = 0; const estalo = ruido(5, () => { if (Math.random() < .00022) e = Math.random(); e *= .9935; return (Math.random() * 2 - 1) * (e + .035) });
+    const fg = u('_fogo'), f1 = fonte(fg, 1, 15); fones.fogo = f1; loop(estalo, F('bandpass', 1500, .4, f1)); loop(branco, F('lowpass', 170, .6, G(.5, f1)), .5); loop(estalo, F('bandpass', 1900, .5, fonte([3.95, 1, .95], .45, 7, 1)), 1.2);
+    const gn = fonte(u('_gerador'), .13, 11); [46, 92, 139].forEach((f, i) => { const o = ac.createOscillator(); o.type = i ? 'triangle' : 'sawtooth'; o.frequency.value = f; o.connect(G([.35, .5, .2][i], F('lowpass', 420, 1, gn))); o.start() });
+    loop(ruido(2, t => { const q = t % 1; return q < .02 ? (Math.random() * 2 - 1) * (1 - q / .02) * (t < 1 ? 1 : .6) : 0 }), F('bandpass', 2300, 3, fonte(u('_relogio'), .55, 7, 1)));
+    const m = D.dyn.find(d => d.n === 'rotor').p; fones.moinho = fonte([m[0], 5, m[2]], 1, 24);
+    t0 = ac.currentTime + 6
+  }
+  const toque = (freq, dur, vol, para = master, tipo = 'sine', fim = freq, atraso = 0) => { const t = ac.currentTime + atraso, o = ac.createOscillator(), g = G(0, para); o.type = tipo; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(fim, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.03, dur * .2)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); o.start(t); o.stop(t + dur + .05) };
+  const sopro = (f, q, dur, vol, para = master, tipo = 'bandpass', atraso = 0) => { const t = ac.currentTime + atraso, s = ac.createBufferSource(), g = G(0, para); s.buffer = branco; s.connect(F(tipo, f, q, g)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .15); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.start(t, Math.random() * 3); s.stop(t + dur + .05) };
+  const S = {
+    get ligado() { return ligado },
+    // chamado no clique: navegadores só liberam áudio assim
+    ligar(D, on = true) { quer = on; try { if (on && !ac) iniciar(D); if (ac) { ac.resume(); master.gain.setTargetAtTime(on ? .9 : 0, ac.currentTime, .4) } ligado = on } catch (e) { ligado = false } return ligado },
+    quadro(P, yaw, rajada, dentro, aereo) {
+      if (!ligado || !ac) return; const t = ac.currentTime, k = aereo ? .75 : 1, L = ac.listener;
+      if (L.positionX) { L.positionX.value = P.x; L.positionY.value = P.y + 1.6; L.positionZ.value = P.z; L.forwardX.value = -Math.sin(yaw); L.forwardZ.value = -Math.cos(yaw); L.forwardY.value = 0 } else { L.setPosition(P.x, P.y + 1.6, P.z); L.setOrientation(-Math.sin(yaw), 0, -Math.cos(yaw), 0, 1, 0) }
+      vento.forEach((v, i) => { v.g.gain.setTargetAtTime((.05 + rajada * .3) * k * (i ? .7 : 1), t, .3); v.fl.frequency.setTargetAtTime(v.f * (.75 + rajada * .8), t, .4) }); folhas.gain.setTargetAtTime((.004 + rajada * rajada * .055) * k, t, .3);
+      abafa.frequency.setTargetAtTime(dentro ? 620 : 18000, t, .15); fora.gain.setTargetAtTime(dentro ? .55 : 1, t, .15);
+      if (t > t0) { t0 = t + 2.5 + Math.random() * 7; const r = Math.random(); if (r < .28) { const p = ac.createStereoPanner(); p.pan.value = Math.random() * 1.6 - .8; p.connect(fora);[0, .55, .8].forEach((a, i) => toque(390, i ? .32 : .42, .045, p, 'sine', 340, a)) } else if (r < .75) { toque(170 + 60 * rajada, .9, .05 + .08 * rajada, F('bandpass', 700, 4, fones.moinho), 'sawtooth', 240 + 80 * rajada) } }
+    },
+    passo(piso) { if (!ligado || !ac) return; const v = .8 + Math.random() * .4; if (piso === 'madeira') { toque(105 * v, .11, .22, master, 'sine', 60); sopro(900 * v, 1.2, .05, .1); if (Math.random() < .06) toque(300, .22, .012, master, 'sawtooth', 380) } else if (piso === 'pedra') { sopro(2100 * v, 1.4, .045, .17); toque(150, .05, .08, master, 'sine', 80) } else if (piso === 'grama') sopro(3400 * v, .6, .13, .075); else { sopro(700 * v, .7, .11, .2); sopro(2600 * v, .8, .07, .05, master, 'bandpass', .03) } },
+    porta(grande) { if (!ligado || !ac) return; toque(grande ? 130 : 260, .7, .035, F('bandpass', 900, 3, master), 'sawtooth', grande ? 190 : 390); toque(95, .22, .3, master, 'sine', 42, .55); sopro(500, 1, .1, .15, master, 'bandpass', .55) },
+    clique() { if (ligado && ac) sopro(2400, 2, .04, .3) },
+    fole() { if (!ligado || !ac) return; sopro(520, .7, .85, .5); sopro(260, .8, .9, .55, fones.fogo, 'lowpass', .15); for (let i = 0; i < 6; i++)sopro(2500, 1.5, .03, .4, fones.fogo, 'bandpass', .3 + Math.random() * .6) },
+    piano() { if (!ligado || !ac) return; const n = [[0, 0], [7, .4], [12, .8], [15, 1.2], [14, 1.8], [12, 2.2], [7, 2.6], [8, 3.2], [3, 3.2], [12, 3.8], [10, 4.3], [7, 4.8], [0, 4.8]]; n.forEach(([s, a]) => { const f = 220 * 2 ** (s / 12), l = F('lowpass', 1600, .5, master); toque(f, 2.4, .13, l, 'triangle', f, a); toque(f * 2, 1.2, .035, l, 'sine', f * 2, a); toque(f / 2, 2.6, .05, l, 'sine', f / 2, a) }) }
+  };
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : quer && ac.resume() });
+  return S
+}
