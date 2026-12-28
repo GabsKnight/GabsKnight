@@ -2,13 +2,12 @@
 
 Mapa 3D low poly para andar pelo navegador. Modelos e luz feitos no Blender por script, exibidos com Three.js.
 
-## Abrir no seu computador
+## Abrir
 
-O navegador não carrega os modelos se você der dois cliques no `index.html`. Abra um terminal nesta pasta e rode:
+Abra `fazenda.html`: é o mapa inteiro em um arquivo só, para computador e celular. Precisa de internet para carregar o Three.js.
 
-    python3 -m http.server 8000
-
-Depois acesse <http://localhost:8000>.
+Para testar mudanças no código sem gerar esse arquivo, rode `python3 -m http.server 8000` nesta pasta e acesse <http://localhost:8000>.
+Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
 
 ## Pastas
 

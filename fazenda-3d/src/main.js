@@ -9,8 +9,13 @@ const falha = (t, e) => { $('msg').textContent = t; $('load').hidden = true; thr
 
 /* ---------- arquivos, com barra de progresso ---------- */
 const PESO = { 'fazenda.glb': 6, 'mapa.json': .2, 'luz.webp': 1.5, 'luzchao.webp': .3, 'chao.webp': .2, 'texturas.webp': .2 }; let feito = 0;
-async function baixar(n) { const r = await fetch('modelos/' + n); if (!r.ok) throw Error(n + ' ' + r.status); const b = await r.blob(); feito += PESO[n]; $('load').firstChild.style.width = Math.min(100, feito / 8.4 * 100) + '%'; return b }
-async function imagem(n) { const b = await baixar(n), im = new Image; im.src = URL.createObjectURL(b); await im.decode(); return im }
+const respira = () => new Promise(r => setTimeout(r, 0)); // deixa a barra de progresso aparecer
+async function baixar(n) { // na página única os arquivos vêm embutidos; nesta pasta, são baixados de modelos/
+  const e = document.getElementById('arq-' + n); let b;
+  if (e) { await respira(); const t = atob(e.textContent.trim()), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); e.remove(); b = new Blob([a], { type: n.endsWith('.webp') ? 'image/webp' : '' }) }
+  else { const r = await fetch('modelos/' + n); if (!r.ok) throw Error(n + ' ' + r.status); b = await r.blob() }
+  feito += PESO[n]; $('load').firstChild.style.width = Math.min(100, feito / 8.4 * 100) + '%'; return b }
+async function imagem(n) { const b = await baixar(n), im = new Image; await new Promise((ok, erro) => { const l = new FileReader; l.onload = () => { im.onload = ok; im.onerror = () => erro(Error(n)); im.src = l.result }; l.onerror = erro; l.readAsDataURL(b) }); return im }
 THREE.ColorManagement.enabled = false;
 let ren; try { ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }) } catch (e) { falha('Este navegador não conseguiu iniciar o WebGL, necessário para o mapa 3D.', e) }
 ren.outputColorSpace = THREE.LinearSRGBColorSpace; let dpr = Math.min(devicePixelRatio, toque ? 1.75 : 2); ren.setPixelRatio(dpr);
