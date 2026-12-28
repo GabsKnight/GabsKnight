@@ -1,4 +1,4 @@
-"""python montar.py SAIDA [amostras] [mapa|mina]  — cria a cena, assa a luz e exporta bruto.glb, luz.npz e o .blend"""
+"""python montar.py SAIDA [amostras] [mapa|mina|mata]  — cria a cena, assa a luz e exporta bruto.glb, luz.npz e o .blend"""
 import sys, os, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, bpy
@@ -9,7 +9,7 @@ OUT = sys.argv[1]; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 0; os.makedi
 mapa = importlib.import_module(sys.argv[3] if len(sys.argv) > 3 else 'mapa'); NOME = getattr(mapa, 'NOME', 'fazenda'); SOL = getattr(mapa, 'SOL', dict(energia=1.5, direcao=(.55, -.42, -1), ceu=.16))
 D = mapa.build(); json.dump(D, open(OUT + '/mapa.json', 'w'), separators=(',', ':'), default=float)
 for n, g in groups.items(): print(n, len(g.faces), 'faces', len(g.lines), 'linhas')
-BAKED = ['mapa', 'roof']; SIZE = 2048
+FIGURAS = getattr(mapa, 'FIGURAS', []); BAKED = ['mapa', 'roof', *FIGURAS]; SIZE = 2048   # figuras: recebem luz assada, mas não fazem sombra no cenário (podem ser escondidas)
 
 def pack(gs):
     """cada face vira um retângulo no atlas de luz (prateleiras por altura)"""
@@ -65,7 +65,7 @@ for n in TERRA: objs[n].data.uv_layers['luz'].active_render = True
 
 if SPP:
     ex = []
-    arv = [(f'pinheiro{v}', x, mapa.height(x, z) - .1, z, s, r) for x, z, s, r, v in D['trees']] if 'trees' in D else [(n, *t) for n in mapa.extras_terreno()['extra'] for t in D['repete'][n]['l']]
+    arv = [(f'pinheiro{v}', x, mapa.height(x, z) - .1, z, s, r) for x, z, s, r, v in D['trees']] if 'trees' in D else [(D['repete'][n].get('n', n), *t) for n in mapa.extras_terreno()['extra'] for t in D['repete'][n]['l']]
     for nm, x, y, z, s, r in arv: o = bpy.data.objects.new('t', objs[nm].data); o.location = (x, -z, y); o.scale = (s,) * 3; o.rotation_euler.z = r; sc.collection.objects.link(o); ex.append(o)
     for n, o in objs.items(): o.hide_render = n not in ('mapa', 'roof', 'longe', *TERRA)
     for o in inks: o.hide_render = True
@@ -84,11 +84,13 @@ if SPP:
     sc.render.bake.use_pass_color = False; sc.render.bake.margin = 2; sc.render.bake.use_clear = True; sc.render.bake.margin_type = 'EXTEND'
     res = {}
     for part, names, size in (('luz', BAKED, SIZE), ('luzchao', TERRA, getattr(mapa, 'CHAO_LUZ', 1024))):
+        if part not in os.environ.get('PARTES', 'luz luzchao').split(): continue   # PARTES=luz refaz só construções e figuras
         for ch in 'rgb':
             t = time.time(); im = bpy.data.images.new(part + ch, size, size, float_buffer=True, is_data=True); inode.image = im; gi.image = im; bg.inputs[1].default_value = SOL['ceu'] if ch == 'r' else 0
             for k in L:
                 for o in L[k]: o.hide_render = k != ch
             for i, n in enumerate(names):
+                for f in FIGURAS: objs[f].hide_render = n not in FIGURAS
                 bpy.ops.object.select_all(action='DESELECT'); o = objs[n]; o.select_set(True); bpy.context.view_layer.objects.active = o; o.data.uv_layers.active = o.data.uv_layers['luz']; sc.render.bake.use_clear = i == 0
                 bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'})
             a = np.empty(size * size * 4, 'f'); im.pixels.foreach_get(a); res[part + ch] = a.reshape(size, size, 4)[::-1, :, 0].copy(); print('luz', part, ch, '%.0fs' % (time.time() - t), 'média %.3f p99 %.3f' % (a[::4].mean(), np.percentile(a[::4], 99)), flush=True)

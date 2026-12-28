@@ -4,10 +4,11 @@ Mapas para andar pelo navegador, no celular ou no computador. Modelos e luz feit
 
 - **Fazenda na névoa:** casa mobiliada, celeiro com oficina e ferraria, à noite.
 - **Mineradora tomada:** cava a céu aberto com máquinas, corpos e zumbis, e uma mina escavada na parede norte.
+- **O mercador da estrada:** carruagem-loja puxada por um cavalo negro, numa estrada de terra no meio da mata, com o médico da peste no balcão.
 
 ## Abrir
 
-Abra `mapas.html`: os dois mapas em um arquivo só. Precisa de internet para carregar o Three.js.
+Abra `mapas.html`: todos os mapas em um arquivo só. Precisa de internet para carregar o Three.js.
 
 Para testar mudanças no código sem gerar esse arquivo, rode `python3 -m http.server 8000` nesta pasta e acesse <http://localhost:8000>.
 Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
@@ -20,10 +21,10 @@ Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
 | Tecla | Ação |
 |---|---|
 | 1, 2, 3 | Andar, voar, vista aérea |
-| 4 | Telhados ou cobertura da mina (voando ou na vista aérea) |
+| 4 | Telhados, cobertura da mina ou teto da carruagem (voando ou na vista aérea) |
 | 5, 6, 7 | Abre ou fecha Lugares, NPC, Configurações |
 | 8 | Som |
-| Z | Zumbis |
+| Z, X, H | Zumbis, médico da peste, cavalo |
 | M | Voltar à escolha de mapas |
 
 ## Pastas
@@ -33,12 +34,14 @@ Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
 | `index.html`, `src/main.js` | Página, menu, controles, câmera, colisões e animações |
 | `src/mapas.js` | Um registro por mapa: textos, cores do céu e da luz, câmera aérea |
 | `src/mina.js` | Zumbis e urubus da mineradora |
+| `src/mata.js` | Mercador e cavalo: olhar, falas, carinho |
 | `src/luz.js` | Material: cores da luz, vento nas plantas, rocha dos paredões |
 | `src/som.js` | Sons sintetizados (nenhum arquivo de áudio) |
 | `modelos/<mapa>/` | Arquivos gerados de cada mapa |
 | `blender/*.blend` | Cenas para abrir no Blender |
 | `blender/mapa.py`, `pecas.py`, `texturas.py` | Fazenda e móveis |
 | `blender/mina.py`, `pecas_mina.py`, `texturas_mina.py` | Mineradora, máquinas, minérios e zumbis |
+| `blender/mata.py`, `itens.py`, `figuras.py`, `texturas_mata.py` | Estrada e carruagem, mercadorias, mercador e cavalo |
 
 ## Alterar um mapa
 
@@ -46,6 +49,7 @@ Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
     blender/gerar.sh mina 8        # rascunho
     blender/gerar.sh mina 64       # qualidade final
     blender/gerar.sh fazenda 64
+    blender/gerar.sh mata 40
 
 O `gerar.sh` recria o `.blend`: mudanças feitas à mão no Blender não entram no mapa e são substituídas.
 

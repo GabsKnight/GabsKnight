@@ -2,14 +2,14 @@
 import base64, gzip, os, re
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 ler = lambda f: open(f, encoding='utf8').read()
-cod = '\n'.join('// ===== ' + f + ' =====\n' + re.sub(r"^import .* from '(\./.*|three.*)';\n", '', ler('src/' + f), flags=re.M).replace('export ', '') for f in ('luz.js', 'som.js', 'mapas.js', 'mina.js', 'npcs.js', 'main.js'))
+cod = '\n'.join('// ===== ' + f + ' =====\n' + re.sub(r"^import .* from '(\./.*|three.*)';\n", '', ler('src/' + f), flags=re.M).replace('export ', '') for f in ('luz.js', 'som.js', 'mapas.js', 'mina.js', 'mata.js', 'npcs.js', 'main.js'))
 cod = "import * as THREE from 'three';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\n" + cod
 assert '</script' not in cod
 b64 = lambda b: base64.b64encode(b).decode()
 def embutir(n):
     b = open('modelos/' + n, 'rb').read(); gz = not n.endswith('.webp')
     return f'<script type="text/plain" id="arq-{n}"{" data-gz=1" if gz else ""}>{b64(gzip.compress(b, 9, mtime=0) if gz else b)}</script>'
-arq = '\n'.join(embutir(f'{m}/{n}') for m in ('fazenda', 'mina') for n in ('mapa.json', 'texturas.webp', 'chao.webp', 'luzchao.webp', 'luz.webp', 'cena.glb'))
+arq = '\n'.join(embutir(f'{m}/{n}') for m in ('fazenda', 'mina', 'mata') for n in ('mapa.json', 'texturas.webp', 'chao.webp', 'luzchao.webp', 'luz.webp', 'cena.glb'))
 aviso = """<script>
 // se a biblioteca 3D não carregar, avisa em vez de ficar parado
 addEventListener('error', e => { if (e.target.tagName && e.target.tagName !== 'SCRIPT') return; // fonte ou imagem que falta não impede o mapa
