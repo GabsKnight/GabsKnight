@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>Fazenda na névoa</title>
-<meta name="claude:search" content="Mapa 3D low poly de uma fazenda à noite, aberto no navegador. A pessoa anda em primeira pessoa pela casa mobiliada, pelo celeiro com oficina de bugigangas, pela ferraria, pelo poço, moinho, roça e caminhonete, abre portas, sopra o fole, toca piano, e alterna para uma vista aérea em que os telhados somem e mostram os cômodos. Visual sombrio com névoa azul, lampiões, vento e contorno de desenho. Também: cenário de jogo, walking simulator, battlemap, farm map.">
+<title>Mapas 3D low poly</title>
+<meta name="claude:search" content="Mapas 3D low poly para andar em primeira pessoa no navegador, no celular ou no computador, com menu para escolher o mapa. Fazenda na névoa: casa mobiliada, celeiro com oficina, ferraria, à noite. Mineradora tomada: cava a céu aberto em espiral com escavadeiras e caminhões, corpos e zumbis, e uma mina escavada na parede com trilhos, minérios e salão de pilares. Vista aérea que abre telhados e túneis. Também: cenário de jogo, walking simulator, battlemap, mina, zumbi, farm, mine.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400&family=Nunito+Sans:wght@400;700&display=swap">
 <style>
@@ -25,14 +25,24 @@ h1{font:400 clamp(38px,7vw,52px)/1.05 "Londrina Solid",Impact,sans-serif;margin:
 #dot{position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-2px;border-radius:50%;background:#f3e6ccaa;pointer-events:none}
 #stick{position:fixed;width:110px;height:110px;margin:-55px;border:2px solid #f3e6cc66;border-radius:50%;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#f3e6cc77}
+#menu{position:fixed;inset:0;overflow-y:auto;padding:max(28px,6vh) 24px 28px;background:#14191c}
+#menu h1{margin:0 auto 18px;max-width:1000px}
+#mapas-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;max-width:1000px;margin:0 auto}
+#mapas-lista button{padding:0;overflow:hidden;text-align:left;background:#1d2529;display:flex;flex-direction:column}
+#mapas-lista button:hover{background:#2a353a}#mapas-lista img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1.5px solid #000}
+#mapas-lista b{font:400 28px/1.1 "Londrina Solid",Impact,sans-serif;padding:14px 16px 4px}#mapas-lista span{font-weight:400;padding:0 16px 16px;line-height:1.45}
+#outro{min-height:52px}#acoes{display:flex;flex-wrap:wrap;gap:10px}
+#susto{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(transparent 45%,#4a0b08d9)}
 @media(max-width:420px){#bar button{padding:0 11px;font-size:14px}}
 </style></head><body>
-<canvas id="cv" tabindex="0" aria-label="Mapa 3D da fazenda"></canvas>
-<div id="bar" hidden><button id="roofs" hidden>Pôr telhados</button><button id="air">Vista aérea</button><button id="places" aria-expanded="false">Lugares</button><button id="snd" aria-pressed="true">Silenciar</button></div>
+<canvas id="cv" tabindex="0" aria-label="Mapa 3D"></canvas>
+<div id="susto"></div>
+<div id="bar" hidden><button id="mapas">Mapas</button><button id="roofs" hidden>Pôr telhados</button><button id="air">Vista aérea</button><button id="places" aria-expanded="false">Lugares</button><button id="snd" aria-pressed="true">Silenciar</button></div>
 <div id="list" hidden></div>
 <div id="dot" hidden></div><div id="stick" hidden><i></i></div>
 <button id="use" hidden></button><p id="hint" hidden></p>
-<section id="start"><h1>Fazenda na névoa</h1><p id="msg">Carregando o mapa…</p><div id="load"><i></i></div><button id="go" hidden>Entrar na fazenda</button></section>
+<section id="menu" hidden><h1>Escolha o mapa</h1><div id="mapas-lista"><button id="ir-fazenda"><img src="modelos/capa-fazenda.webp" alt=""><b></b><span></span></button><button id="ir-mina"><img src="modelos/capa-mina.webp" alt=""><b></b><span></span></button></div></section>
+<section id="start" hidden><h1 id="titulo"></h1><p id="msg"></p><div id="load"><i></i></div><div id="acoes"><button id="go" hidden></button><button id="outro" hidden>Outro mapa</button></div></section>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module" src="src/main.js"></script>
 </body></html>

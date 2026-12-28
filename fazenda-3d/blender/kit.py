@@ -8,15 +8,17 @@ def rnd(a=1.0, b=None): return R.uniform(0, a) if b is None else R.uniform(a, b)
 
 # Camadas de textura (texturas.py desenha na mesma ordem). GLOW = brilha sozinho.
 PLAIN, PLANK, STONE, SHINGLE, METAL, CLOTH, TILE, GRAIN, HAY, FLAG, QUILT, RUG = range(12)
+ROCK = 12     # rocha bruta (só na mineradora)
+ELEC = 14     # como GLOW, mas apaga quando o gerador é desligado
 GLOW = 15
-SCALE = {PLAIN: 1.5, PLANK: 1.25, STONE: 1.7, SHINGLE: 1.6, METAL: 1.6, CLOTH: .8, TILE: 1.2, GRAIN: 1.1, HAY: .9, FLAG: 2.4, QUILT: 1, RUG: 1}
+SCALE = {PLAIN: 1.5, PLANK: 1.25, STONE: 1.7, SHINGLE: 1.6, METAL: 1.6, CLOTH: .8, TILE: 1.2, GRAIN: 1.1, HAY: .9, FLAG: 2.4, QUILT: 1, RUG: 1, ROCK: 2.2}
 
 def hexc(c): return np.array([(c >> 16) & 255, (c >> 8) & 255, c & 255]) / 255.0
 
 class Group:
     def __init__(s): s.faces = []; s.lines = []
 groups = {}
-S = {'g': None, 'M': np.eye(4)}
+S = {'g': None, 'M': np.eye(4), 'andar': False}   # andar=True: colisões guardam a altura do chão
 cols, regions = [], []
 
 class into:
@@ -132,8 +134,8 @@ def beam(a, b, t, c, layer=GRAIN, ink=True, w=None):
 # --- colisões e pisos (seguem a rotação do referencial atual) ---
 def ang(): return math.atan2(-S['M'][2, 0], S['M'][0, 0])
 def solid(x0, z0, x1, z1, tag=None):
-    c = world(((x0 + x1) / 2, 0, (z0 + z1) / 2)); cols.append(['b', *[round(float(v), 3) for v in (c[0], c[2], abs(x1 - x0) / 2, abs(z1 - z0) / 2, ang())], tag])
-def round_(x, z, r): c = world((x, 0, z)); cols.append(['c', round(float(c[0]), 3), round(float(c[2]), 3), r])
+    c = world(((x0 + x1) / 2, 0, (z0 + z1) / 2)); cols.append(['b', *[round(float(v), 3) for v in (c[0], c[2], abs(x1 - x0) / 2, abs(z1 - z0) / 2, ang())], tag] + ([round(float(c[1]), 2)] if S['andar'] else []))
+def round_(x, z, r): c = world((x, 0, z)); cols.append(['c', round(float(c[0]), 3), round(float(c[2]), 3), r] + ([round(float(c[1]), 2)] if S['andar'] else []))
 def floor(x0, z0, x1, z1, y, surf):
     c = world(((x0 + x1) / 2, y, (z0 + z1) / 2)); regions.append([*[round(float(v), 3) for v in (c[0], c[2], abs(x1 - x0) / 2, abs(z1 - z0) / 2, ang(), c[1])], surf])
 

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 export const U = {
   tex: { value: null }, luz: { value: null }, luzChao: { value: null }, chao: { value: null }, ext: { value: 34 }, tempo: { value: 0 }, rajada: { value: .3 },
   cLua: { value: new THREE.Color(1.25, 1.62, 2.0) }, cLamp: { value: new THREE.Color(3.1, 2.25, 1.35) }, cFogo: { value: new THREE.Color(5.2, 2.3, .85) },
-  nevoa: { value: new THREE.Color(0x22333f) }, dens: { value: .02 }, expo: { value: 1 }, mao: { value: new THREE.Vector4(0, 0, 0, 0) }, farol: { value: 0 }, farolP: { value: new THREE.Vector3() }, farolD: { value: new THREE.Vector3(1, 0, 0) }, olho: { value: new THREE.Vector3() }
+  nevoa: { value: new THREE.Color(0x22333f) }, dens: { value: .02 }, expo: { value: 1 }, energia: { value: 1 }, mao: { value: new THREE.Vector4(0, 0, 0, 0) }, farol: { value: 0 }, farolP: { value: new THREE.Vector3() }, farolD: { value: new THREE.Vector3(1, 0, 0) }, olho: { value: new THREE.Vector3() }
 };
 const VS = `precision highp float;precision highp sampler2D;
 in vec3 position;in vec3 normal;in vec2 uv;
@@ -15,8 +15,11 @@ in vec4 color;
 #ifdef INST
 in mat4 instanceMatrix;
 #endif
+#ifdef LUZI
+in vec3 iCor,iLuz;
+#endif
 uniform mat4 modelMatrix,viewMatrix,projectionMatrix;uniform float tempo,rajada,ext;uniform vec3 olho;
-out vec2 vUv,vL;out vec4 vC;out vec3 vN,vP;out float vH;
+out vec3 vI;out vec2 vUv,vL;out vec4 vC;out vec3 vN,vP;out float vH;
 void main(){vec4 p=vec4(position,1.);vec3 n=normal;vL=vec2(0.);vH=position.y;
 #ifdef INST
  mat4 im=modelMatrix*instanceMatrix;vec3 raiz=im[3].xyz;p=im*p;n=mat3(im)*n;vL=(raiz.xz+ext)/(2.*ext);
@@ -31,22 +34,36 @@ void main(){vec4 p=vec4(position,1.);vec3 n=normal;vL=vec2(0.);vH=position.y;
  vL=uv1;
  #endif
 #endif
- vUv=uv;vC=color;vN=normalize(n);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
+ vUv=uv;vC=color;vI=vec3(0.);
+#ifdef LUZI
+ vI=iLuz;if(abs(color.a*255.-5.)<.5)vC.rgb*=iCor;
+#endif
+ vN=normalize(n);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
 const FS = `precision highp float;precision highp sampler2D;precision mediump sampler2DArray;
-in vec2 vUv,vL;in vec4 vC;in vec3 vN,vP;in float vH;out vec4 cor;
-uniform sampler2DArray tex;uniform sampler2D luz,luzChao,chao;uniform vec3 cLua,cLamp,cFogo,nevoa,fixa,olho,farolP,farolD;uniform float dens,tempo,farol,expo;uniform vec4 mao;
+in vec3 vI;in vec2 vUv,vL;in vec4 vC;in vec3 vN,vP;in float vH;out vec4 cor;
+uniform sampler2DArray tex;uniform sampler2D luz,luzChao,chao;uniform vec3 cLua,cLamp,cFogo,nevoa,fixa,olho,farolP,farolD;uniform float dens,tempo,farol,expo,energia;uniform vec4 mao;
 void main(){float cam=floor(vC.a*255.+.5);float trem=1.+.035*sin(tempo*7.+vP.x)+.03*sin(tempo*13.7+vP.z*2.);float ftrem=1.+.09*sin(tempo*9.)+.07*sin(tempo*17.3)+.05*sin(tempo*31.);
  vec3 c;
  if(cam>14.5)c=vC.rgb*(.95+.05*trem);
+ else if(cam>13.5)c=vC.rgb*mix(vec3(.16,.17,.18),vec3(.97+.03*trem),energia);
  else{vec3 alb=vC.rgb,l;
  #ifdef CHAO
-  alb=texture(chao,vec2(vL.x,vL.y)).rgb*vC.rgb*1.1*texture(tex,vec3(vP.xz*.55,0.)).rgb;l=texture(luzChao,vL).rgb;
+  #ifdef CAVA
+   // paredões: rocha projetada de lado; pisos: pintura do chão vista de cima
+   vec3 aN=abs(vN);vec2 lado=(aN.x>aN.z?vP.zy:vP.xy)/3.2;float plano=smoothstep(.74,.9,vN.y);
+   alb=mix(vC.rgb*texture(tex,vec3(lado,12.)).rgb*1.08,texture(chao,vL).rgb*1.08*texture(tex,vec3(vP.xz*.4,0.)).rgb,plano);
+  #else
+  alb=texture(chao,vec2(vL.x,vL.y)).rgb*vC.rgb*1.1*texture(tex,vec3(vP.xz*.55,0.)).rgb;
+  #endif
+  l=texture(luzChao,vL).rgb;
  #else
   alb*=texture(tex,vec3(vUv,cam)).rgb;
   #ifdef ASSADA
    l=texture(luz,vL).rgb;
   #else
-   #ifdef INST
+   #ifdef LUZI
+    l=vI;l.r*=.6+.4*max(vN.y,0.)+.35*max(dot(vN,normalize(vec3(.62,.6,.5))),0.);l.gb*=.8+.2*vN.y;
+   #elif defined(INST)
     l=texture(luzChao,clamp(vL,0.01,.99)).rgb;l=vec3(max(l.r,.36)*(.62+.38*max(vN.y,0.)+.3*max(dot(vN,normalize(vec3(-.55,.6,-.42))),0.)),l.gb);
    #else
     l=fixa*(.7+.3*vN.y);

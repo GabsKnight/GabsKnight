@@ -1,11 +1,12 @@
-"""python montar.py SAIDA [amostras]  — cria a cena, assa a luz e exporta fazenda.glb, luz*.webp e fazenda.blend"""
+"""python montar.py SAIDA [amostras] [mapa|mina]  — cria a cena, assa a luz e exporta bruto.glb, luz.npz e o .blend"""
 import sys, os, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, bpy
 from kit import *
-import mapa, kit
+import importlib, kit
 from pecas import lamps
 OUT = sys.argv[1]; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 0; os.makedirs(OUT, exist_ok=True)
+mapa = importlib.import_module(sys.argv[3] if len(sys.argv) > 3 else 'mapa'); NOME = getattr(mapa, 'NOME', 'fazenda'); SOL = getattr(mapa, 'SOL', dict(energia=1.5, direcao=(.55, -.42, -1), ceu=.16))
 D = mapa.build(); json.dump(D, open(OUT + '/mapa.json', 'w'), separators=(',', ':'), default=float)
 for n, g in groups.items(): print(n, len(g.faces), 'faces', len(g.lines), 'linhas')
 BAKED = ['mapa', 'roof']; SIZE = 2048
@@ -49,37 +50,42 @@ def ink(name, L):
     me = bpy.data.meshes.new('ink_' + name); me.from_pydata(B(np.array(L).reshape(-1, 3)), [(2 * i, 2 * i + 1) for i in range(len(L))], []); o = bpy.data.objects.new('ink_' + name, me); sc.collection.objects.link(o); return o
 inks = [ink(n, g.lines) for n, g in groups.items() if g.lines]
 # terreno facetado
-nT = 64; rr = np.random.RandomState(4); g1 = np.linspace(-mapa.E, mapa.E, nT + 1); T = [[(x + (rr.uniform(-.28, .28) if 0 < i < nT else 0), z + (rr.uniform(-.28, .28) if 0 < j < nT else 0)) for j, z in enumerate(g1)] for i, x in enumerate(g1)]
-tv = [np.array([x, mapa.height(x, z) - .0, z]) for r in T for x, z in r]; tf = []
-def tri(a, b, c): p = np.array([a, b, c]); u = np.stack([(p[:, 0] + mapa.E) / (2 * mapa.E), 1 - (p[:, 2] + mapa.E) / (2 * mapa.E)], 1); t = 1 + rr.uniform(-.07, .07); tf.append((p, u, (.9 * t,) * 3, 0))
-for i in range(nT):
-    for j in range(nT):
-        a, b, c, d = (tv[(i + u) * (nT + 1) + j + v] for u, v in ((0, 0), (0, 1), (1, 0), (1, 1)))
-        for t in (((a, b, c), (b, d, c)) if (i + j) % 2 else ((a, b, d), (a, d, c))): tri(*t)
-objs['chao'] = mesh('chao', tf, [u for _, u, *_ in tf]); objs['chao'].data.uv_layers['luz'].active_render = True
+if hasattr(mapa, 'terreno'): tf = mapa.chao_f
+else:
+    nT = 64; rr = np.random.RandomState(4); g1 = np.linspace(-mapa.E, mapa.E, nT + 1); T = [[(x + (rr.uniform(-.28, .28) if 0 < i < nT else 0), z + (rr.uniform(-.28, .28) if 0 < j < nT else 0)) for j, z in enumerate(g1)] for i, x in enumerate(g1)]
+    tv = [np.array([x, mapa.height(x, z) - .0, z]) for r in T for x, z in r]; tf = []
+    def tri(a, b, c): p = np.array([a, b, c]); u = np.stack([(p[:, 0] + mapa.E) / (2 * mapa.E), 1 - (p[:, 2] + mapa.E) / (2 * mapa.E)], 1); t = 1 + rr.uniform(-.07, .07); tf.append((p, u, (.9 * t,) * 3, 0))
+    for i in range(nT):
+        for j in range(nT):
+            a, b, c, d = (tv[(i + u) * (nT + 1) + j + v] for u, v in ((0, 0), (0, 1), (1, 0), (1, 1)))
+            for t in (((a, b, c), (b, d, c)) if (i + j) % 2 else ((a, b, d), (a, d, c))): tri(*t)
+objs['chao'] = mesh('chao', tf, [u for _, u, *_ in tf]); TERRA = ['chao']
+if hasattr(mapa, 'terreno'): objs['chao_teto'] = mesh('chao_teto', mapa.teto_f, [u for _, u, *_ in mapa.teto_f]); TERRA.append('chao_teto')
+for n in TERRA: objs[n].data.uv_layers['luz'].active_render = True
 
 if SPP:
     ex = []
-    for x, z, s, r, v in D['trees']: o = bpy.data.objects.new('t', objs[f'pinheiro{v}'].data); o.location = (x, -z, mapa.height(x, z) - .1); o.scale = (s,) * 3; o.rotation_euler.z = r; sc.collection.objects.link(o); ex.append(o)
-    for n, o in objs.items(): o.hide_render = n not in ('mapa', 'roof', 'chao')
+    arv = [(f'pinheiro{v}', x, mapa.height(x, z) - .1, z, s, r) for x, z, s, r, v in D['trees']] if 'trees' in D else [(n, *t) for n in mapa.extras_terreno()['extra'] for t in D['repete'][n]['l']]
+    for nm, x, y, z, s, r in arv: o = bpy.data.objects.new('t', objs[nm].data); o.location = (x, -z, y); o.scale = (s,) * 3; o.rotation_euler.z = r; sc.collection.objects.link(o); ex.append(o)
+    for n, o in objs.items(): o.hide_render = n not in ('mapa', 'roof', 'longe', *TERRA)
     for o in inks: o.hide_render = True
     # faces brilhantes não fazem sombra sobre as próprias lâmpadas: ficam invisíveis para a luz
     gm = bpy.data.materials.new('brilho'); gm.use_nodes = True; nt = gm.node_tree; nt.nodes.clear(); out = nt.nodes.new('ShaderNodeOutputMaterial'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); nt.links.new(tr.outputs[0], out.inputs[0]); gi = nt.nodes.new('ShaderNodeTexImage'); nt.nodes.active = gi
     for n in BAKED:
-        me = objs[n].data; me.materials.append(gm); me.polygons.foreach_set('material_index', np.array([1 if (la == GLOW and c.sum() > 1.6) else 0 for _, _, c, la in groups[n].faces], 'i'))
+        me = objs[n].data; me.materials.append(gm); me.polygons.foreach_set('material_index', np.array([1 if (la in (GLOW, ELEC) and c.sum() > 1.6) else 0 for _, _, c, la in groups[n].faces], 'i'))
     sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = SPP; cy.use_adaptive_sampling = False; cy.max_bounces = 3; cy.diffuse_bounces = 3; cy.sample_clamp_indirect = 3; cy.use_light_tree = True; sc.render.threads_mode = 'AUTO'
     sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True; bg = sc.world.node_tree.nodes['Background']; bg.inputs[0].default_value = (1, 1, 1, 1)
     L = {'r': [], 'g': [], 'b': []}
     def add(k, d, loc): o = bpy.data.objects.new('L', d); o.location = (loc[0], -loc[2], loc[1]); sc.collection.objects.link(o); L[k].append(o); return o
-    s = bpy.data.lights.new('lua', 'SUN'); s.energy = 1.5; s.angle = .05; o = add('r', s, (0, 30, 0)); import mathutils; o.rotation_euler = mathutils.Vector((.55, -.42, -1)).to_track_quat('-Z', 'Y').to_euler()
+    s = bpy.data.lights.new('lua', 'SUN'); s.energy = SOL['energia']; s.angle = .05; o = add('r', s, (0, 30, 0)); import mathutils; o.rotation_euler = mathutils.Vector(SOL['direcao'] if NOME == 'fazenda' else (SOL['direcao'][0], SOL['direcao'][1], -abs(SOL['direcao'][2]))).to_track_quat('-Z', 'Y').to_euler()
     for p, w, k, r in lamps: d = bpy.data.lights.new('l', 'POINT'); d.energy = w; d.shadow_soft_size = r; add(k, d, p)
     for p, t, w, h in kit.lights_win:
         d = bpy.data.lights.new('j', 'AREA'); d.shape = 'RECTANGLE'; d.size = w; d.size_y = h; d.energy = 16 * w * h; o = add('g', d, p); v = mathutils.Vector((t[0] - p[0], -(t[2] - p[2]), t[1] - p[1])); o.rotation_euler = v.to_track_quat('-Z', 'Y').to_euler()
     sc.render.bake.use_pass_color = False; sc.render.bake.margin = 2; sc.render.bake.use_clear = True; sc.render.bake.margin_type = 'EXTEND'
     res = {}
-    for part, names, size in (('luz', BAKED, SIZE), ('luzchao', ['chao'], 1024)):
+    for part, names, size in (('luz', BAKED, SIZE), ('luzchao', TERRA, getattr(mapa, 'CHAO_LUZ', 1024))):
         for ch in 'rgb':
-            t = time.time(); im = bpy.data.images.new(part + ch, size, size, float_buffer=True, is_data=True); inode.image = im; gi.image = im; bg.inputs[1].default_value = .16 if ch == 'r' else 0
+            t = time.time(); im = bpy.data.images.new(part + ch, size, size, float_buffer=True, is_data=True); inode.image = im; gi.image = im; bg.inputs[1].default_value = SOL['ceu'] if ch == 'r' else 0
             for k in L:
                 for o in L[k]: o.hide_render = k != ch
             for i, n in enumerate(names):
@@ -91,6 +97,6 @@ if SPP:
     for n in BAKED: objs[n].data.polygons.foreach_set('material_index', np.zeros(len(objs[n].data.polygons), 'i')); objs[n].data.materials.pop()
     for o in objs.values(): o.hide_render = False
 for o in objs.values(): o.data.uv_layers.active = o.data.uv_layers['uv']; o.data.uv_layers['uv'].active_render = True
-bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(OUT + '/fazenda.blend'), compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(OUT + f'/{NOME}.blend'), compress=True)
 bpy.ops.export_scene.gltf(filepath=OUT + '/bruto.glb', use_mesh_edges=True, export_materials='NONE', export_vertex_color='ACTIVE', export_normals=True, export_yup=True, export_apply=False)
 print('pronto', os.path.getsize(OUT + '/bruto.glb') // 1024, 'KB')
