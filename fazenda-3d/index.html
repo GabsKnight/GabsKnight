@@ -19,7 +19,7 @@ h1{font:400 clamp(38px,7vw,52px)/1.05 "Londrina Solid",Impact,sans-serif;margin:
 #go{background:var(--red);font-size:18px;min-height:52px;padding:0 26px}#go:hover{background:#bd382f}
 #load{height:8px;max-width:320px;background:#0006;border:1.5px solid #000;border-radius:5px;overflow:hidden}#load i{display:block;height:100%;width:0;background:var(--red)}
 #bar{position:fixed;top:12px;right:12px;left:12px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-#list{position:fixed;top:64px;right:12px;display:grid;gap:6px;width:180px;max-height:calc(100% - 76px);overflow-y:auto}#list button{text-align:left}
+#list{position:fixed;top:var(--topo,64px);right:12px;display:grid;gap:6px;width:180px;max-height:calc(100% - var(--topo,64px) - 12px);overflow-y:auto}#list button{text-align:left}
 #use{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);background:var(--red);white-space:nowrap}
 #hint{position:fixed;left:12px;bottom:12px;margin:0;font-size:14px;background:var(--panel);padding:6px 11px;border-radius:7px;pointer-events:none;max-width:calc(100% - 24px)}
 #dot{position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-2px;border-radius:50%;background:#f3e6ccaa;pointer-events:none}
@@ -32,19 +32,23 @@ h1{font:400 clamp(38px,7vw,52px)/1.05 "Londrina Solid",Impact,sans-serif;margin:
 #mapas-lista button:hover{background:#2a353a}#mapas-lista img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1.5px solid #000}
 #mapas-lista b{font:400 28px/1.1 "Londrina Solid",Impact,sans-serif;padding:14px 16px 4px}#mapas-lista span{font-weight:400;padding:0 16px 16px;line-height:1.45}
 #outro{min-height:52px}#acoes{display:flex;flex-wrap:wrap;gap:10px}
-#cfg{position:fixed;top:64px;right:12px;width:min(300px,calc(100% - 24px));max-height:calc(100% - 76px);overflow-y:auto;background:var(--panel);border:1.5px solid #000;border-radius:9px;padding:14px;display:grid;gap:8px}
-#cfg p{margin:0;font-weight:700;font-size:14px}
-#seg{display:grid;grid-template-columns:auto auto 1fr;margin-bottom:6px}#seg button{border-radius:0;padding:0 11px;margin-left:-1.5px;background:#0d1215}#seg button:first-child{border-radius:7px 0 0 7px;margin:0}#seg button:last-child{border-radius:0 7px 7px 0}#seg [aria-pressed=true]{background:var(--ink);color:#1a1410}
-.liga{display:flex;align-items:center;justify-content:space-between;background:#0d1215}
-.liga i{width:44px;height:24px;border-radius:12px;background:#4a5358;border:1.5px solid #000;position:relative}.liga i::after{content:"";position:absolute;left:2px;top:1.5px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .15s}
+#cfg,#npc{position:fixed;top:var(--topo,64px);right:12px;width:min(330px,calc(100% - 24px));max-height:calc(100% - var(--topo,64px) - 12px);overflow-y:auto;background:var(--panel);border:1.5px solid #000;border-radius:9px;padding:14px;display:grid;gap:8px}
+@media(pointer:fine){#cfg{width:min(390px,calc(100% - 24px))}}
+#cfg p,#npc p{margin:0;font-weight:700;font-size:14px}#npc #npc-info{font-weight:400}
+#npc-abas{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px;border-bottom:1.5px solid #000}#npc-abas button{background:#0d1215}#npc-abas [aria-pressed=true]{background:var(--ink);color:#1a1410}
+[data-k]::before{content:attr(data-k);display:inline-block;min-width:20px;margin-right:7px;padding:2px 4px;border:1px solid currentColor;border-radius:4px;font-size:12px;line-height:1.1;text-align:center;opacity:.75}@media(pointer:coarse){[data-k]::before{display:none}}
+#seg{display:flex;margin-bottom:6px}#seg button{flex:1 0 auto;border-radius:0;padding:0 9px;margin-left:-1.5px;background:#0d1215}#seg button:first-child{border-radius:7px 0 0 7px;margin:0}#seg button:last-child{border-radius:0 7px 7px 0}#seg [aria-pressed=true]{background:var(--ink);color:#1a1410}
+.liga{display:flex;align-items:center;background:#0d1215}
+.liga i{margin-left:auto;width:44px;height:24px;border-radius:12px;background:#4a5358;border:1.5px solid #000;position:relative}.liga i::after{content:"";position:absolute;left:2px;top:1.5px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .15s}
 .liga[aria-checked=true] i{background:var(--red)}.liga[aria-checked=true] i::after{transform:translateX(19px)}
 #voo{position:fixed;right:14px;bottom:76px;display:grid;gap:10px}#voo button{width:76px;height:60px;padding:0;-webkit-touch-callout:none;touch-action:none}
 @media(prefers-reduced-motion:reduce){.liga i::after{transition:none}}
 @media(max-width:420px){#bar button{padding:0 11px;font-size:14px}}
 </style></head><body>
 <canvas id="cv" tabindex="0" aria-label="Mapa 3D"></canvas>
-<div id="bar" hidden><button id="mapas">Mapas</button><button id="roofs" hidden></button><button id="volta" hidden>Voltar a andar</button><button id="places" aria-expanded="false">Lugares</button><button id="conf" aria-expanded="false" aria-controls="cfg">Configurações</button></div>
-<div id="cfg" role="group" aria-label="Configurações" hidden><p id="cfg-modo">Modo</p><div id="seg" role="group" aria-labelledby="cfg-modo"><button id="m-andar" aria-pressed="true">Andar</button><button id="m-voar" aria-pressed="false">Voar</button><button id="air" aria-pressed="false">Vista aérea</button></div><button id="zumbis" class="liga" role="switch" aria-checked="true">Zumbis<i></i></button><button id="snd" class="liga" role="switch" aria-checked="true">Som<i></i></button></div>
+<div id="bar" hidden><button id="mapas" data-k="M">Mapas</button><button id="roofs" data-k="4" hidden></button><button id="volta" data-k="1" hidden>Voltar a andar</button><button id="places" data-k="5" aria-expanded="false">Lugares</button><button id="b-npc" data-k="6" aria-expanded="false" aria-controls="npc">NPC</button><button id="conf" data-k="7" aria-expanded="false" aria-controls="cfg">Configurações</button></div>
+<div id="cfg" role="group" aria-label="Configurações" hidden><p id="cfg-modo">Modo</p><div id="seg" role="group" aria-labelledby="cfg-modo"><button id="m-andar" data-k="1" aria-pressed="true">Andar</button><button id="m-voar" data-k="2" aria-pressed="false">Voar</button><button id="air" data-k="3" aria-pressed="false">Vista aérea</button></div><button id="snd" data-k="8" class="liga" role="switch" aria-checked="true">Som<i></i></button></div>
+<div id="npc" role="group" aria-label="NPC" hidden><div id="npc-abas" role="group" aria-label="Criaturas"></div><button id="npc-liga" class="liga" role="switch" aria-checked="true"><span id="npc-nome"></span><i></i></button><p id="npc-info"></p></div>
 <div id="voo" hidden><button id="sobe">Sobe</button><button id="desce">Desce</button></div>
 <div id="list" hidden></div>
 <div id="dot" hidden></div><div id="stick" hidden><i></i></div>

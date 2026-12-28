@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { U, material } from './luz.js';
 import { criarSom } from './som.js';
 import { MAPAS } from './mapas.js';
+import { NPCS } from './npcs.js';
 import { vidaMina } from './mina.js';
 const $ = i => document.getElementById(i), PI = Math.PI, cv = $('cv'), V3 = THREE.Vector3;
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, toque = matchMedia('(pointer:coarse)').matches;
@@ -22,7 +23,7 @@ THREE.ColorManagement.enabled = false;
 let ren; try { ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }) } catch (e) { falha('Este navegador não conseguiu iniciar o WebGL, necessário para o mapa 3D.', e) }
 ren.outputColorSpace = THREE.LinearSRGBColorSpace; let dpr = Math.min(devicePixelRatio, toque ? 1.75 : 2); ren.setPixelRatio(dpr);
 let atual = null; // mapa aberto
-const ajustes = { zumbis: true }; // valem para todos os mapas, até fechar a página
+const ajustes = { npc: Object.fromEntries(NPCS.map(n => [n.id, true])), aba: NPCS[0].id }; // valem para todos os mapas, até fechar a página
 async function montar(id) {
 const C = MAPAS[id], fim = new AbortController, signal = fim.signal, soltar = [];
 const cena = new THREE.Scene, cam = new THREE.PerspectiveCamera(65, 1, .06, 420);
@@ -121,7 +122,7 @@ function irModo(m) {
   de = { p: cam.position.clone(), q: cam.quaternion.clone(), f: cam.fov, d: U.dens.value }; tw = calmo ? 1 : 0; modo = m; $('start').hidden = true; $('bar').hidden = false; const a = m === 'andar', v = m === 'voar'; $('dot').hidden = !a && !v; $('roofs').hidden = a; $('volta').hidden = a; $('voo').hidden = !v || !toque; for (const [id, q] of [['m-andar', 'andar'], ['m-voar', 'voar'], ['air', 'aereo']]) $(id).setAttribute('aria-pressed', q === m); mostrarTelhado(m !== 'aereo'); velV = 0;
   if (m === 'aereo') { O.x = 0; O.z = 0; O.zoom = 1 } if (a) { colidir(); if (P.y - piso(P.x, P.z, P.y)[0] > .3) { P.ar = 1; P.vy = 0 } else P.y = Math.max(P.y, piso(P.x, P.z, P.y)[0]) } // quem estava voando cai até o chão
   if (m === 'aereo' && document.pointerLockElement) document.exitPointerLock(); for (const k in tecla) tecla[k] = 0; joy = olhar = null; mv = [0, 0]; $('stick').hidden = true;
-  dica(a ? (toque ? 'Arraste à esquerda para andar e à direita para olhar' : 'WASD anda · mouse olha · Shift corre · Espaço pula · E usa · F voa · V vista aérea') : v ? (toque ? 'Arraste à esquerda para voar na direção do olhar. Sobe e Desce mudam a altura' : 'WASD voa para onde você olha · Espaço sobe · C desce · Shift acelera · F volta a andar') : (toque ? 'Arraste para girar, use dois dedos para zoom e para mover' : 'Arraste para girar, role para zoom, WASD move, T telhados, V volta a andar'))
+  dica(a ? (toque ? 'Arraste à esquerda para andar e à direita para olhar' : 'WASD anda · mouse olha · Shift corre · Espaço pula · E usa · teclas 1 a 8 abrem modos e menus') : v ? (toque ? 'Arraste à esquerda para voar na direção do olhar. Sobe e Desce mudam a altura' : 'WASD voa para onde você olha · Espaço sobe · C desce · Shift acelera · 1 volta a andar') : (toque ? 'Arraste para girar, use dois dedos para zoom e para mover' : 'Arraste para girar, role para zoom, WASD move, 4 ' + C.telhado[0].toLowerCase() + ', 1 volta a andar'))
 }
 const travar = () => { if (toque || modo !== 'andar' && modo !== 'voar') return; try { const p = cv.requestPointerLock(); p && p.catch && p.catch(() => { }) } catch (e) { } };
 function usar() {
@@ -129,14 +130,25 @@ function usar() {
   else { for (const n of [k, perto.also]) if (n) dyn[n].on ^= 1; som.porta(k[0] !== 'p') }
 }
 function irPara(i) { const s = D.places[i]; P.x = s.p[0]; P.z = s.p[1]; P.y = s.y ?? 1; P.ar = 0; P.vy = 0; colidir(); P.y = piso(P.x, P.z, s.y !== undefined ? s.y + .5 : 1)[0]; const dx = s.t[0] - P.x, dz = s.t[2] - P.z; P.yaw = Math.atan2(-dx, -dz); P.pitch = lim(Math.atan2(s.t[1] - P.y - 1.62, Math.hypot(dx, dz)), -1, 1); irModo(modo === 'voar' ? 'voar' : 'andar'); menu(false) }
-const menu = o => { $('list').hidden = o !== 'list'; $('cfg').hidden = o !== 'cfg'; $('places').setAttribute('aria-expanded', o === 'list'); $('conf').setAttribute('aria-expanded', o === 'cfg') };
+const PAINEIS = { list: 'places', npc: 'b-npc', cfg: 'conf' }; // painel: botão que o abre
+const menu = o => { document.documentElement.style.setProperty('--topo', $('bar').offsetHeight + 20 + 'px'); for (const k in PAINEIS) { $(k).hidden = o !== k; $(PAINEIS[k]).setAttribute('aria-expanded', o === k) } };
+const alternar = k => { const abre = $(k).hidden; menu(abre && k); if (abre && document.pointerLockElement) document.exitPointerLock(); return abre }; // solta o mouse para clicar no painel
 $('list').replaceChildren(); D.places.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.n; b.onclick = () => { irPara(i); travar() }; $('list').append(b) });
-const rotSom = () => $('snd').setAttribute('aria-checked', som.ligado), rotZ = () => $('zumbis').setAttribute('aria-checked', ajustes.zumbis); $('zumbis').hidden = !vida; rotZ(); rotSom();
-const trocarZ = () => { if (vida) { ajustes.zumbis = !ajustes.zumbis; rotZ() } }, modoPor = m => () => { irModo(m); menu(false); cv.focus(); travar() }, foco = e => { if (e.detail) cv.focus() };
-$('go').onclick = () => { irModo('andar'); cv.focus(); travar(); som.ligar(D); rotSom() }; $('air').onclick = modoPor('aereo'); $('m-voar').onclick = modoPor('voar'); $('m-andar').onclick = $('volta').onclick = modoPor('andar'); $('places').onclick = () => menu($('list').hidden && 'list'); $('conf').onclick = () => menu($('cfg').hidden && 'cfg'); $('zumbis').onclick = e => { trocarZ(); foco(e) };
+const rotSom = () => $('snd').setAttribute('aria-checked', som.ligado);
+rotSom();
+const temNpc = k => vida?.npcs[k] || 0, abas = $('npc-abas');
+const rotNpc = () => { const n = NPCS.find(n => n.id === ajustes.aba), q = temNpc(n.id); for (const b of abas.children) b.setAttribute('aria-pressed', b.dataset.id === n.id); $('npc-liga').hidden = !q; $('npc-liga').dataset.k = n.tecla; $('npc-nome').textContent = 'Mostrar ' + n.nome.toLowerCase(); $('npc-liga').setAttribute('aria-checked', ajustes.npc[n.id]); $('npc-info').textContent = q ? q + ' neste mapa' : 'Nenhum neste mapa' };
+const trocarNpc = k => { if (!temNpc(k)) return; ajustes.npc[k] = !ajustes.npc[k]; ajustes.aba = k; rotNpc() };
+abas.replaceChildren(...NPCS.map(n => { const b = document.createElement('button'); b.textContent = n.nome; b.dataset.id = n.id; b.onclick = () => { ajustes.aba = n.id; rotNpc() }; return b })); rotNpc();
+const modoPor = m => () => { irModo(m); menu(false); cv.focus(); travar() }, foco = e => { if (e.detail) cv.focus() };
+$('go').onclick = () => { irModo('andar'); cv.focus(); travar(); som.ligar(D); rotSom() }; $('air').onclick = modoPor('aereo'); $('m-voar').onclick = modoPor('voar'); $('m-andar').onclick = $('volta').onclick = modoPor('andar'); for (const k in PAINEIS) $(PAINEIS[k]).onclick = () => alternar(k); $('npc-liga').onclick = e => { trocarNpc(ajustes.aba); foco(e) };
 for (const [id, k] of [['sobe', 'Space'], ['desce', 'KeyC']]) { const b = $(id); b.onpointerdown = e => { try { b.setPointerCapture(e.pointerId) } catch (_) { } tecla[k] = 1 }; b.onpointerup = b.onpointercancel = () => tecla[k] = 0; b.oncontextmenu = e => e.preventDefault() }
  $('use').onclick = () => { usar(); cv.focus() }; $('snd').onclick = e => { som.ligar(D, !som.ligado); rotSom(); foco(e) }; $('roofs').onclick = () => { mostrarTelhado(!tel); cv.focus() };
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || modo === 'intro') return; const b = e.target.closest && e.target.closest('button'); if (b && (e.code === 'Space' || e.code === 'Enter')) return; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (!e.repeat) { if (e.code === 'KeyE' && modo === 'andar') usar(); if (e.code === 'KeyV') irModo(modo === 'aereo' ? 'andar' : 'aereo'); if (e.code === 'KeyF') irModo(modo === 'voar' ? 'andar' : 'voar'); if (e.code === 'KeyZ') trocarZ(); if (e.code === 'KeyT' && modo !== 'andar') mostrarTelhado(!tel); if (e.code === 'Escape') menu(false) } tecla[e.code] = 1 }, { signal });
+// atalhos: os números seguem a ordem dos menus; as letras são os atalhos antigos, que continuam valendo
+const telhas = () => modo === 'andar' ? dica('O atalho 4 funciona voando ou na vista aérea') : mostrarTelhado(!tel), painelPor = k => () => { if (!alternar(k)) { cv.focus(); travar() } };
+const ATALHOS = { 1: modoPor('andar'), 2: modoPor('voar'), 3: modoPor('aereo'), 4: telhas, 5: painelPor('list'), 6: painelPor('npc'), 7: painelPor('cfg'), 8: () => $('snd').click(), M: menuMapas, E: () => modo === 'andar' && usar(), F: () => modoPor(modo === 'voar' ? 'andar' : 'voar')(), V: () => modoPor(modo === 'aereo' ? 'andar' : 'aereo')(), T: telhas };
+for (const n of NPCS) ATALHOS[n.tecla] = () => trocarNpc(n.id);
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || modo === 'intro') return; const b = e.target.closest && e.target.closest('button'); if (b && (e.code === 'Space' || e.code === 'Enter')) return; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (!e.repeat) { const f = ATALHOS[e.code.replace(/^(Key|Digit|Numpad)/, '')]; if (f) f(); if (e.code === 'Escape') menu(false) } tecla[e.code] = 1 }, { signal });
 addEventListener('keyup', e => tecla[e.code] = 0, { signal }); addEventListener('blur', () => { for (const k in tecla) tecla[k] = 0 }, { signal });
 const virar = (dx, dy, s) => { P.yaw -= dx * s; P.pitch = lim(P.pitch - dy * s, -1.45, 1.45) }, zoom = f => O.zoom = lim(O.zoom * f, .16, 1.4), mover = (dx, dy) => { const L = C.aerea.lim, k = .0009 * C.aerea.dist * O.zoom, s = Math.sin(O.a), c = Math.cos(O.a); O.x = lim(O.x - (dx * c + dy * s) * k, -L, L); O.z = lim(O.z - (-dx * s + dy * c) * k, -L, L) };
 cv.addEventListener('pointerdown', e => { menu(false); try { cv.setPointerCapture(e.pointerId) } catch (_) { } dedos.set(e.pointerId, [e.clientX, e.clientY]); if (modo === 'aereo' || modo === 'intro') return; if (e.pointerType === 'mouse') { if (document.pointerLockElement) return; olhar = e.pointerId; travar(); return } if (e.clientX < innerWidth / 2 && !joy) { joy = { id: e.pointerId, x: e.clientX, y: e.clientY }; const s = $('stick'); s.hidden = false; s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; s.firstChild.style.transform = '' } else if (olhar === null) olhar = e.pointerId }, { signal });
@@ -180,20 +192,20 @@ function passo(dt, t) {
   for (const m of fumo) { const q = calmo ? m.userData.t : (m.userData.t + t * .05) % 1, v = .5 + raj * .8; m.position.set(FU[0] + q * q * 4.5 * v + Math.sin(q * 9) * .4 * q, FU[1] + .1 + q * 7.5, FU[2] + q * q * 2 * v + Math.cos(q * 7) * .5 * q); m.scale.setScalar(.55 + q * 2.6); m.rotation.set(q * 3, q * 5, 0); m.material.opacity = .6 * Math.min(1, q * 9) * (1 - q) }
   for (const m of nevoas) { m.position.x = m.userData.x + (calmo ? 0 : Math.sin(t * .07 + m.userData.o) * 5); m.material.opacity = C.bruma.op * (solto ? 1 - sub : .6) }
   folhas.visible = solto && !dentro && a1 < .5; if (folhas.visible) { fo.forEach((q, i) => { q.p.x += dt * (.4 + raj * 4.2) * q.v; q.p.z += dt * (.2 + raj * 1.8) * q.v; q.p.y += dt * (Math.sin(t * 2 + q.r) * .8 * raj - .28); if (q.p.y < P.y - 1.5 || Math.abs(q.p.x - P.x) > 15 || Math.abs(q.p.z - P.z) > 15) q.p.set(P.x + R(-14, 9), P.y + R(.4, 5), P.z + R(-14, 12)); M.compose(q.p, Q.setFromEuler(eu.set(t * 3 * q.v + q.r, t * 2 + q.r, 0)), sc1); folhas.setMatrixAt(i, M) }); folhas.instanceMatrix.needsUpdate = true }
-  if (vida) vida.passo(dt, t, ajustes.zumbis, dentro);
+  if (vida) vida.passo(dt, t, ajustes.npc, dentro);
   som.quadro(P, P.yaw, raj, dentro, !solto)
 }
 if (!cava) for (const n of ['celeiro_a', 'celeiro_b']) dyn[n].on = dyn[n].a = 1; // portas do celeiro começam abertas
 return {
   id, C, D, P, O, get modo() { return modo }, dyn, cols, cena, cam, passo, piso, colidir, andar, irPara, irModo, mostrarTelhado, ren, som, vida, naMina,
-  estado: () => ({ mapa: id, P: { ...P }, on: Object.fromEntries(Object.entries(dyn).map(([n, o]) => [n, o.on])), farois, energia, modo, zumbis: ajustes.zumbis }),
-  restaurar(d) { Object.assign(P, d.P); for (const n in d.on || {}) if (dyn[n]) dyn[n].on = dyn[n].a = d.on[n]; farois = d.farois || 0; energia = d.energia ?? 1; ajustes.zumbis = d.zumbis ?? true; rotZ(); if (d.modo && d.modo !== 'intro') { irModo(d.modo); som.ligar(D, false); rotSom() } },
+  estado: () => ({ mapa: id, P: { ...P }, on: Object.fromEntries(Object.entries(dyn).map(([n, o]) => [n, o.on])), farois, energia, modo, npc: { ...ajustes.npc } }),
+  restaurar(d) { Object.assign(P, d.P); for (const n in d.on || {}) if (dyn[n]) dyn[n].on = dyn[n].a = d.on[n]; farois = d.farois || 0; energia = d.energia ?? 1; Object.assign(ajustes.npc, d.npc); rotNpc(); if (d.modo && d.modo !== 'intro') { irModo(d.modo); som.ligar(D, false); rotSom() } },
   fechar() { fim.abort(); som.fechar(); clearTimeout(ht); if (document.pointerLockElement) document.exitPointerLock(); gltf.scene.traverse(o => o.geometry?.dispose()); cena.traverse(o => { o.geometry?.dispose(); if (o.dispose) o.dispose(); for (const m of [o.material].flat()) if (m) { m.map?.dispose(); m.dispose() } }); soltar.forEach(t => t.dispose()) }
 }
 }
 
 /* ---------- menu de mapas ---------- */
-const painel = { bar: 0, list: 0, dot: 0, stick: 0, use: 0, hint: 0, cfg: 0, voo: 0 };
+const painel = { bar: 0, list: 0, dot: 0, stick: 0, use: 0, hint: 0, cfg: 0, npc: 0, voo: 0 };
 function menuMapas() { if (atual) { atual.fechar(); atual = null; window.__mapa = null } ren.setClearColor(0x14191c); ren.clear(); for (const k in painel) $(k).hidden = true; $('start').hidden = true; $('menu').hidden = false; $('menu').querySelector('button').focus({ preventScroll: true }) }
 async function abrir(id, d) {
   const C = MAPAS[id]; $('menu').hidden = true; $('start').hidden = false; $('titulo').textContent = C.nome; $('msg').textContent = 'Carregando o mapa…'; $('go').hidden = true; $('outro').hidden = true; $('load').hidden = false; $('load').firstChild.style.width = 0; $('go').textContent = C.botao;

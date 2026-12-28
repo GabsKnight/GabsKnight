@@ -9,7 +9,7 @@ export const MAPAS = {
   },
   mina: {
     nome: 'Mineradora tomada', botao: 'Entrar na mineradora', resumo: 'Cava a céu aberto, zumbis e uma mina escavada na parede.',
-    texto: 'Desça a estrada da cava ou pule os degraus. A entrada da mina fica no fundo, na parede em frente. Em Configurações você pode voar pelo mapa e tirar os zumbis. Melhor com fones.', telhado: ['Abrir a mina', 'Cobrir a mina'],
+    texto: 'Desça a estrada da cava ou pule os degraus. A entrada da mina fica no fundo, na parede em frente. Em Configurações você pode voar pelo mapa, e em NPC tirar os zumbis. Melhor com fones.', telhado: ['Abrir a mina', 'Cobrir a mina'],
     nevoa: 0xb98a63, tinta: 0x1a100a, luzes: [[1.55, 1.17, .82], [3.6, 2.7, 1.55], [5.6, 2.7, 1.0]], dens: .0085, densAerea: .0042, expoAerea: 1.12, mao: .12, maoDentro: 1.5, densDentro: .042, nevoaDentro: 0x100c0a,
     ceu: { baixo: 0xc4946a, alto: 0x4d6474, clarao: 0xffd08a, dir: [.66, .42, .55], forca: .8, astro: 0xfff0c8, raio: 9 },
     aerea: { dist: 92, alvo: [0, 3, -13], lim: 45 }, intro: { dist: 92, e: .5, a: .32, alvo: [2, 0, -4] }, bruma: { cor: 0xd9a673, op: .13 }, folha: 0x9a7450

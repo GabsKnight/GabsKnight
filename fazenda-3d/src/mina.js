@@ -25,8 +25,9 @@ export function vidaMina({ D, cena, P, nos, geoMetros, piso, andar, colidir, som
   const asa = new THREE.BufferGeometry; asa.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .3, 0, 0, -.35, 1.1, .1, -.05, 1.1, .1, -.05, 0, 0, -.35, .9, .05, -.4, 1.1, .1, -.05, .9, .05, -.4, 1.9, 0, -.45], 3));
   const preto = new THREE.MeshBasicMaterial({ color: 0x1c1613, side: THREE.DoubleSide }), aves = [0, 1, 2, 3, 4].map(i => { const g = new THREE.Group, c = new THREE.Mesh(new THREE.ConeGeometry(.16, 1.2, 5).rotateX(PI / 2), preto), a = new THREE.Mesh(asa, preto), b = new THREE.Mesh(asa, preto); b.scale.x = -1; g.add(c, a, b); cena.add(g); return { g, a, b, r: 13 + i * 4, h: 27 + i * 2.6, v: .16 - i * .012, o: i * 1.7 } });
   return {
-    zs, bando,
-    passo(dt, t, visiveis, dentro) {
+    zs, bando, npcs: { zumbis: zs.length },
+    passo(dt, t, ver, dentro) {
+      const visiveis = ver.zumbis;
       bando.visible = visiveis;
       if (visiveis) for (const z of zs) { // só vagam: não percebem o jogador
         const d = Math.hypot(P.x - z.x, P.z - z.z); let quer = 0, rumo = z.yaw;

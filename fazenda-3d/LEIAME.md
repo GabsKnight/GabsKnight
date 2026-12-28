@@ -14,8 +14,17 @@ Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
 
 ## Modos e ajustes
 
-Em **Configurações**: andar, voar (atravessa paredes e objetos) ou vista aérea; mostrar ou esconder os zumbis; som.
-Teclas: F voa, V vista aérea, Z zumbis, T telhados ou cobertura da mina.
+**Configurações**: andar, voar (atravessa paredes e objetos) ou vista aérea; som.
+**NPC**: uma aba por criatura, com a chave que mostra ou esconde. As criaturas ficam em `src/npcs.js`.
+
+| Tecla | Ação |
+|---|---|
+| 1, 2, 3 | Andar, voar, vista aérea |
+| 4 | Telhados ou cobertura da mina (voando ou na vista aérea) |
+| 5, 6, 7 | Abre ou fecha Lugares, NPC, Configurações |
+| 8 | Som |
+| Z | Zumbis |
+| M | Voltar à escolha de mapas |
 
 ## Pastas
 
