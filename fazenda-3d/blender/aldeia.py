@@ -361,7 +361,7 @@ def praca():
                 x, z = a * 3.55, b * 3.55
                 with at(x, 0, z, PI / 4): box(1.15, .9, 1.15, 0, .45, 0, PEDRA, STONE); box(1.35, .14, 1.35, 0, .95, 0, PEDRA2, STONE); box(1.25, .12, 1.25, 0, .06, 0, PEDRA2, STONE); fio([(-.22, .25, .585), (0, .7, .585), (.22, .25, .585), (-.28, .52, .585), (.28, .52, .585), (-.22, .25, .585)], .018, PEDRA2, n=4); solid(-.62, -.62, .62, .62)
                 tigela_fogo(x, z, .42, 95, .7, 1.0, 2.6)
-        with into('deusa', False), at(0, .6, -.55): deusa()
+        with into('deusa', False), at(0, .6, -.55): deusa(); kit.R.seed(77) # mexer na estátua não muda o resto do mapa
         c0 = np.array([G0[0], .6, G0[1] - .55]); g_ = groups['deusa'] # cresce 30%: a saia de raízes continua cabendo no pedestal
         for i, (p, u, c, l) in enumerate(g_.faces): q = p - c0; k = np.clip(q[:, 1] / 3.2, 0, 1); k = 1 + .3 * k * k * (3 - 2 * k); g_.faces[i] = (np.stack([q[:, 0] * k, q[:, 1] * 1.3, q[:, 2] * k], 1) + c0, u, c, l)
         [lamp(s * 2.9, 5.6, 3.4, 150, 'b', r=.3) for s in (-1, 1)]; lamp(0, 11.5, 4.2, 110, 'b', r=.3); lamp(0, 8, -4.2, 90, 'g', r=.3); round_(0, -.55, 2.0); y = .61 # clarão das fogueiras subindo pela deusa

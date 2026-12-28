@@ -1,6 +1,6 @@
 """A deusa Gaia: figura de galhos trançados, de braços abertos, saia de raízes e coroa de ramos. Origem no alto do pedestal, frente para +z."""
 from pecas_aldeia import *
-MAD, ESC, CLARO = [0x8a6a42, 0x9a7a4c, 0x77593a, 0xa6875a, 0x6b4f34], 0x4a3626, 0xb5945f
+MAD, ESC, CLARO = [0x765c3f, 0x846a48, 0x644c35, 0x8c7350, 0x57412e], 0x2e2119, 0x9c8158
 V = lambda *p: np.array(p, float)
 def cipo(P, r, c=None, n=4, camada=GRAIN):
     """galho fino por pontos, com seção transportada ao longo do caminho; r = raio ou lista"""
@@ -30,11 +30,11 @@ def ramo(p, d, L_, r, n, c=None):
         for q, k in ((m, .75), (e, .85), (e, .7)): ramo(q, d + V(rnd(-.75, .75), rnd(-.1, .6), rnd(-.75, .75)), L_ * k * rnd(.75, 1), r * .5, n - 1, c)
 def folha(p, s=.16, c=None): c = tint([0x5f8a44, 0x72994e, 0x4d7638][R.randrange(3)] if c is None else c, .1); m = xf(*p, rnd(-.8, .8), rnd(6.3)); Q = [(0, 0, 0), (s * .4, .03, s * .5), (0, 0, s), (-s * .4, .03, s * .5)]; face(Q, [(0, 0), (.1, 0), (.1, .1), (0, .1)], c, PLAIN, m); face(Q[::-1], [(0, 0), (.1, 0), (.1, .1), (0, .1)], c * .8, PLAIN, m)
 CORPO = [(0, 0, 0, 1.5, 1.35), (0, .8, 0, 1.12, 1.0), (0, 2, 0, .95, .85), (0, 3.2, .02, .92, .8), (0, 4.2, .03, .96, .78), (0, 5.0, .04, .62, .5), (0, 5.7, .05, .8, .56), (0, 6.35, .06, .98, .62), (0, 6.95, 0, 1.12, .5), (0, 7.3, -.02, .66, .4), (0, 7.6, 0, .33, .32), (0, 8.05, .04, .29, .29)]
-CABECA_ = [(0, 7.92, .1, .2, .22), (0, 8.12, .12, .4, .42), (0, 8.45, .1, .53, .56), (0, 8.9, .06, .58, .63), (0, 9.3, .02, .53, .58), (0, 9.62, -.02, .34, .4)]
+CABECA_ = [(0, 7.85, .06, .27, .28), (0, 8.1, .08, .4, .41), (0, 8.45, .08, .52, .53), (0, 8.85, .06, .59, .6), (0, 9.25, .03, .62, .63), (0, 9.6, 0, .68, .68)]
 def braco(s): return [(s * .8, 6.98, 0, .4, .38), (s * 1.6, 7.08, .02, .33, .31), (s * 2.5, 6.98, .1, .25, .24), (s * 3.3, 7.04, .22, .2, .19), (s * 3.95, 7.2, .34, .15, .15)]
 def deusa():
     # miolo escuro, que aparece entre os galhos
-    tubo(CORPO, 12, ESC, GRAIN, caps=(0, 0)); tubo(CABECA_, 12, 0x86663f, GRAIN); [tubo(braco(s), 8, ESC, GRAIN, side=(0, 1, 0)) for s in (-1, 1)]
+    tubo(CORPO, 12, ESC, GRAIN, caps=(0, 0)); tubo(CABECA_, 12, 0x1c130d, GRAIN); [tubo(braco(s), 8, ESC, GRAIN, side=(0, 1, 0)) for s in (-1, 1)]
     # corpo trançado: faixas em volta, cintura apertada, faixas cruzadas no peito
     for i in range(15): enrola(CORPO, 'y', rnd(1.2, 2.2), i * 2.4, rnd(.045, .08), rnd(.42, .5), rnd(.8, .9), 1 if i % 2 else -1)
     for i in range(9): enrola(CORPO, 'y', 1.05, i * 1.3, .055, .592 + i * .007, .60 + i * .007, c=CLARO if i % 3 == 0 else None, folga=.09)
@@ -58,18 +58,17 @@ def deusa():
         if i % 3 == 0: b = a + g; q = 2.5 + .75 * f; P.append((q * math.sin(b + .1), .2, q * math.cos(b + .1))); P.append(((q - .1) * math.sin(b + .2), .36, (q - .1) * math.cos(b + .2)))
         cipo(P, [.05, .075, .085, .095, .1, .085, .05, .035, .015][:len(P)])
     for i in range(16): enrola(CORPO, 'y', rnd(.5, 1.1), i * 1.9, rnd(.04, .065), rnd(.12, .25), rnd(.4, .52), 1 if i % 2 else -1, folga=.16)
-    # rosto sereno, de olhos fechados
-    for i in range(9): enrola(CABECA_, 'y', 1.0, -PI / 2 + PI * i * .0, .032, .66 + i * .035, .67 + i * .035, folga=.02) # faixas da testa
-    for i in range(16): y0 = 8.2 + i * .07; [cipo([(s * .3 * (1 + .5 * (i % 4) / 4), y0, .52 - .1 * (i % 4) / 4), (s * .54, y0 + .06, .22), (s * .5, y0 + .12, -.3), (0, y0 + .12, -.64)], .036) for s in (-1, 1)]
-    prism([(-.03, .3), (.03, .3), (.075, -.02), (-.075, -.02)], .12, 0x9a7a4c, GRAIN, 0, 8.55, .68, rx=-.12)
-    for s in (-1, 1):
-        cipo([(s * .07, 8.93, .7), (s * .2, 8.98, .66), (s * .38, 8.9, .53)], [.03, .035, .015], CLARO); cipo([(s * .1, 8.76, .665), (s * .2, 8.70, .665), (s * .3, 8.71, .62), (s * .37, 8.77, .55)], [.012, .024, .024, .01], 0x2e2018); blob(.1, .05, .05, s * .23, 8.78, .59, 0xa6875a, GRAIN, ry=0); cipo([(s * .3, 8.55, .58), (s * .27, 8.35, .56), (s * .16, 8.2, .53)], .03)
-    cipo([(-.13, 8.38, .615), (-.05, 8.4, .66), (0, 8.385, .665), (.05, 8.4, .66), (.13, 8.38, .615)], [.008, .024, .02, .024, .008], 0x7a4a34); cipo([(-.09, 8.355, .625), (0, 8.33, .665), (.09, 8.355, .625)], [.008, .026, .008], 0x8a5a3e)
-    # cabelos de cipó e coroa de galhos
-    for i in range(26): a = PI + (i / 25 - .5) * 3.9; q = rnd(.9, 1.15); cipo([(.5 * math.sin(a), 9.35, .5 * math.cos(a)), (.68 * math.sin(a), 8.8, .7 * math.cos(a)), (.62 * q * math.sin(a), 8.1, .6 * q * math.cos(a)), (.85 * q * math.sin(a), 7.45 - rnd(.3), .62 * q * math.cos(a)), (.95 * q * math.sin(a), 6.7 - rnd(.9), .7 * q * math.cos(a))], [.05, .05, .045, .035, .015])
-    for i in range(27): a = i * 2.4; q = .16 + .4 * math.sqrt(i / 27); ramo(V(q * math.sin(a), 9.42 + .12 * (1 - q), q * .95 * math.cos(a) - .02), V(math.sin(a) * q * 1.25, 1.15, math.cos(a) * q * 1.25), rnd(.75, 1.1), .062, 2)
+    for s in (-1, 1): # ombros enfaixados
+        for i in range(12): enrola(braco(s), 'x', 1.1, i * 1.9, rnd(.045, .06), i * .022, .03 + i * .024, 1 if i % 2 else -1, folga=.06)
+    for i in range(7): enrola(CORPO, 'y', 1.05, i * 1.3, .045, .9 + i * .014, .912 + i * .014, folga=.05)
+    # cabeça sem rosto: casulo de galhos em pé que se alarga e se abre na coroa
+    def pele_(t, a, f=.03): x, y, z, p, q = sec(CABECA_, t); return V(x + (p + f) * math.sin(a), y, z + (q + f) * math.cos(a))
+    for i in range(58): # galhos em pé, colados um no outro, com frestas escuras
+        a = 2 * PI * i / 58 + rnd(-.03, .03); g = rnd(-.16, .16); f = rnd(.015, .06); T = (0, .16, .36, .58, .8, 1); P = [pele_(t, a + g * (t - .4), f) for t in T]; e = rnd(.25, .8); P.append(P[-1] + V(math.sin(a + g) * e * .55, e, math.cos(a + g) * e * .55)); cipo(P, [.03, .036, .043, .046, .044, .036, .008], None if i % 4 else CLARO)
+    for i in range(9): a = i * 2.4 + rnd(.5); g = rnd(.7, 1.3) * (1 if i % 2 else -1); cipo([pele_(t, a + g * t, .09) for t in (.05, .25, .45, .65, .85, 1)], [.014, .026, .03, .03, .026, .01]) # galhos soltos atravessados
+    for i in range(9): enrola(CABECA_, 'y', 1.05, i * 1.7, .036, .02 + i * .016, .03 + i * .016, folga=.07) # amarração do queixo
+    for i in range(5): enrola(CABECA_, 'y', 1.05, i * 2.1, .034, .84 + i * .025, .86 + i * .025, folga=.08)
+    for i in range(46): a = i * 2.4; q = .2 + .52 * math.sqrt(i / 46); ramo(V(q * math.sin(a), 9.5 + .1 * (1 - q), q * math.cos(a)), V(math.sin(a) * q * 1.5, 1.05, math.cos(a) * q * 1.5), rnd(.8, 1.3), .066, 2 if i % 3 else 1)
     # vida nova: folhas, musgo e flores nos galhos
     for i in range(90): a = i * 2.4; q = rnd(1.5, 2.8); folha((q * math.sin(a), .2 + rnd(.7) * (2.8 - q), q * math.cos(a)), rnd(.12, .22))
     for s in (-1, 1): [folha((s * rnd(.7, 3.6), 7.36 - rnd(.12), rnd(-.1, .35)), rnd(.13, .24)) for _ in range(34)]
-    for i in range(46): a = i * 2.4; folha((.58 * math.sin(a), 9.45 + rnd(.5), .6 * math.cos(a)), rnd(.14, .24))
-    for i in range(12): a = i * 2.4; blob(.075, .05, .075, .57 * math.sin(a), 9.42 + .1 * (i % 2), .62 * math.cos(a), [0xe8dcc0, 0xe0a0b0, 0xe8c04a][i % 3], ry=0)
