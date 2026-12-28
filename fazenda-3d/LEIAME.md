@@ -12,6 +12,11 @@ Abra `mapas.html`: os dois mapas em um arquivo só. Precisa de internet para car
 Para testar mudanças no código sem gerar esse arquivo, rode `python3 -m http.server 8000` nesta pasta e acesse <http://localhost:8000>.
 Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
 
+## Modos e ajustes
+
+Em **Configurações**: andar, voar (atravessa paredes e objetos) ou vista aérea; mostrar ou esconder os zumbis; som.
+Teclas: F voa, V vista aérea, Z zumbis, T telhados ou cobertura da mina.
+
 ## Pastas
 
 | Onde | O que é |

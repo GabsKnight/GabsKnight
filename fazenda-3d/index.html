@@ -32,12 +32,20 @@ h1{font:400 clamp(38px,7vw,52px)/1.05 "Londrina Solid",Impact,sans-serif;margin:
 #mapas-lista button:hover{background:#2a353a}#mapas-lista img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1.5px solid #000}
 #mapas-lista b{font:400 28px/1.1 "Londrina Solid",Impact,sans-serif;padding:14px 16px 4px}#mapas-lista span{font-weight:400;padding:0 16px 16px;line-height:1.45}
 #outro{min-height:52px}#acoes{display:flex;flex-wrap:wrap;gap:10px}
-#susto{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(transparent 45%,#4a0b08d9)}
+#cfg{position:fixed;top:64px;right:12px;width:min(300px,calc(100% - 24px));max-height:calc(100% - 76px);overflow-y:auto;background:var(--panel);border:1.5px solid #000;border-radius:9px;padding:14px;display:grid;gap:8px}
+#cfg p{margin:0;font-weight:700;font-size:14px}
+#seg{display:grid;grid-template-columns:auto auto 1fr;margin-bottom:6px}#seg button{border-radius:0;padding:0 11px;margin-left:-1.5px;background:#0d1215}#seg button:first-child{border-radius:7px 0 0 7px;margin:0}#seg button:last-child{border-radius:0 7px 7px 0}#seg [aria-pressed=true]{background:var(--ink);color:#1a1410}
+.liga{display:flex;align-items:center;justify-content:space-between;background:#0d1215}
+.liga i{width:44px;height:24px;border-radius:12px;background:#4a5358;border:1.5px solid #000;position:relative}.liga i::after{content:"";position:absolute;left:2px;top:1.5px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.liga[aria-checked=true] i{background:var(--red)}.liga[aria-checked=true] i::after{transform:translateX(19px)}
+#voo{position:fixed;right:14px;bottom:76px;display:grid;gap:10px}#voo button{width:76px;height:60px;padding:0;-webkit-touch-callout:none;touch-action:none}
+@media(prefers-reduced-motion:reduce){.liga i::after{transition:none}}
 @media(max-width:420px){#bar button{padding:0 11px;font-size:14px}}
 </style></head><body>
 <canvas id="cv" tabindex="0" aria-label="Mapa 3D"></canvas>
-<div id="susto"></div>
-<div id="bar" hidden><button id="mapas">Mapas</button><button id="roofs" hidden>Pôr telhados</button><button id="air">Vista aérea</button><button id="places" aria-expanded="false">Lugares</button><button id="snd" aria-pressed="true">Silenciar</button></div>
+<div id="bar" hidden><button id="mapas">Mapas</button><button id="roofs" hidden></button><button id="volta" hidden>Voltar a andar</button><button id="places" aria-expanded="false">Lugares</button><button id="conf" aria-expanded="false" aria-controls="cfg">Configurações</button></div>
+<div id="cfg" role="group" aria-label="Configurações" hidden><p id="cfg-modo">Modo</p><div id="seg" role="group" aria-labelledby="cfg-modo"><button id="m-andar" aria-pressed="true">Andar</button><button id="m-voar" aria-pressed="false">Voar</button><button id="air" aria-pressed="false">Vista aérea</button></div><button id="zumbis" class="liga" role="switch" aria-checked="true">Zumbis<i></i></button><button id="snd" class="liga" role="switch" aria-checked="true">Som<i></i></button></div>
+<div id="voo" hidden><button id="sobe">Sobe</button><button id="desce">Desce</button></div>
 <div id="list" hidden></div>
 <div id="dot" hidden></div><div id="stick" hidden><i></i></div>
 <button id="use" hidden></button><p id="hint" hidden></p>
