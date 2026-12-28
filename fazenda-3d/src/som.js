@@ -14,7 +14,7 @@ export function criarSom() {
     vento = [[260, .7, -.6], [420, 1.2, .6]].map(([f, q, pan]) => { const p = ac.createStereoPanner(); p.pan.value = pan; p.connect(fora); const g = G(0, p), fl = F('bandpass', f, q, g); loop(branco, fl, .7 + Math.random() * .3); return { g, fl, f } });
     folhas = G(0, fora); loop(branco, F('highpass', 2600, .4, folhas), .8);
     bichos = G(0, fora); chuvaG = G(0, fora); loop(branco, F('highpass', 1500, .3, G(.5, chuvaG)), .9); loop(branco, F('bandpass', 480, .4, G(.8, chuvaG)), .6); S.clima(hora, chove);
-    if (mina) return iniciarMina(D); if (mata = D.som === 'mata') return iniciarMata(D);
+    if (mina) return iniciarMina(D); if (mata = D.som === 'mata' || D.som === 'aldeia') return iniciarMata(D);
     // grilos: três, cada um com ritmo e lado próprios
     [[4250, 1.45, 21, -.7, .012], [4680, 1.9, 26, .55, .009], [3900, 2.6, 17, .1, .008]].forEach(([f, per, tr, pan, v]) => { const p = ac.createStereoPanner(); p.pan.value = pan; p.connect(bichos); loop(ruido(per * 2, t => { const q = t % per; return q < per * .4 ? Math.sin(t * 6.283 * f) * Math.max(0, Math.sin(q * 6.283 * tr)) * Math.sin(q / (per * .4) * Math.PI) : 0 }), G(v * 2.4, p)) });
     const u = k => D.uses.find(o => o.k === k).p;
@@ -30,7 +30,7 @@ export function criarSom() {
     [[5200, .9, 34, -.6, .006], [4400, 1.7, 28, .6, .006]].forEach(([f, per, tr, pan, v]) => { const p = ac.createStereoPanner(); p.pan.value = pan; p.connect(bichos); loop(ruido(per * 2, t => { const q = t % per; return q < per * .5 ? Math.sin(t * 6.283 * f) * Math.max(0, Math.sin(q * 6.283 * tr)) * Math.sin(q / (per * .5) * Math.PI) : 0 }), G(v * 2.4, p)) });
     let e = 0; const estalo = ruido(5, () => { if (Math.random() < .00022) e = Math.random(); e *= .9935; return (Math.random() * 2 - 1) * (e + .035) });
     for (const s of D.sons) if (s.k === 'fogo') { const f = fonte(s.p, .8, 13); loop(estalo, F('bandpass', 1500, .4, f)); loop(branco, F('lowpass', 170, .6, G(.4, f)), .5) }
-    fones.carruagem = fonte([0, 2, 0], 1, 14, 1); t0 = ac.currentTime + 3
+    fones.carruagem = fonte(D.som === 'aldeia' ? [1, 3, 21.6] : [0, 2, 0], 1, 14, D.som !== 'aldeia'); t0 = ac.currentTime + 3
   }
   const canto = () => { const p = ac.createStereoPanner(), n = 2 + Math.floor(Math.random() * 4), b = 1900 + Math.random() * 1700, v = .012 + Math.random() * .02; p.pan.value = Math.random() * 1.8 - .9; p.connect(fora); for (let i = 0; i < n; i++) toque(b * (1 + (i % 2) * .18), .09 + Math.random() * .08, v, p, 'sine', b * (.8 + Math.random() * .5), i * .15) };
   const coruja = () => { const p = ac.createStereoPanner(); p.pan.value = Math.random() * 1.6 - .8; p.connect(fora); [0, .55, .8].forEach((a, i) => toque(390, i ? .32 : .42, .045, p, 'sine', 340, a)) };
@@ -58,7 +58,7 @@ export function criarSom() {
     },
     // grilos à noite; chuva abafa quando se está dentro de casa
     clima(h, c) { hora = h; chove = c; if (!ac) return; bichos.gain.setTargetAtTime((h === 'noite' ? 1 : h === 'tarde' ? .5 : .15) * (c ? .3 : 1), ac.currentTime, .8); chuvaG.gain.setTargetAtTime(c ? .16 : 0, ac.currentTime, .8) },
-    passo(piso) { if (!ligado || !ac) return; const v = .8 + Math.random() * .4; if (piso === 'madeira') { toque(105 * v, .11, .22, master, 'sine', 60); sopro(900 * v, 1.2, .05, .1); if (Math.random() < .06) toque(300, .22, .012, master, 'sawtooth', 380) } else if (piso === 'pedra') { sopro(2100 * v, 1.4, .045, .17); toque(150, .05, .08, master, 'sine', 80) } else if (piso === 'grama') sopro(3400 * v, .6, .13, .075); else { sopro(700 * v, .7, .11, .2); sopro(2600 * v, .8, .07, .05, master, 'bandpass', .03) } },
+    passo(piso) { if (!ligado || !ac) return; piso = piso.replace('varanda ', ''); const v = .8 + Math.random() * .4; if (piso === 'madeira') { toque(105 * v, .11, .22, master, 'sine', 60); sopro(900 * v, 1.2, .05, .1); if (Math.random() < .06) toque(300, .22, .012, master, 'sawtooth', 380) } else if (piso === 'pedra') { sopro(2100 * v, 1.4, .045, .17); toque(150, .05, .08, master, 'sine', 80) } else if (piso === 'grama') sopro(3400 * v, .6, .13, .075); else { sopro(700 * v, .7, .11, .2); sopro(2600 * v, .8, .07, .05, master, 'bandpass', .03) } },
     porta(grande) { if (!ligado || !ac) return; toque(grande ? 130 : 260, .7, .035, F('bandpass', 900, 3, master), 'sawtooth', grande ? 190 : 390); toque(95, .22, .3, master, 'sine', 42, .55); sopro(500, 1, .1, .15, master, 'bandpass', .55) },
     // gemido de zumbi: voz grave que desce, com posição
     gemido(p, forca) { if (!ligado || !ac) return; const f = fonte(p, .5 * forca, 26, 1), a = F('bandpass', 420 + Math.random() * 200, 2.2, f), b = F('bandpass', 1050, 3, G(.5, f)), h = 78 + Math.random() * 45, d = 1.1 + Math.random() * 1.1; toque(h * 1.25, d, .8, a, 'sawtooth', h * .8); toque(h * 1.27, d, .5, b, 'sawtooth', h * .78, .03); sopro(700, 1, d, .25, f) },

@@ -1,4 +1,4 @@
-"""python montar.py SAIDA [amostras] [mapa|mina|mata]  — cria a cena, assa a luz e exporta bruto.glb, luz.npz e o .blend"""
+"""python montar.py SAIDA [amostras] [mapa|mina|mata|aldeia]  — cria a cena, assa a luz e exporta bruto.glb, luz.npz e o .blend"""
 import sys, os, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, bpy
@@ -9,14 +9,15 @@ OUT = sys.argv[1]; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 0; os.makedi
 mapa = importlib.import_module(sys.argv[3] if len(sys.argv) > 3 else 'mapa'); NOME = getattr(mapa, 'NOME', 'fazenda'); SOL = getattr(mapa, 'SOL', dict(energia=1.5, direcao=(.55, -.42, -1), ceu=.16))
 D = mapa.build(); json.dump(D, open(OUT + '/mapa.json', 'w'), separators=(',', ':'), default=float)
 for n, g in groups.items(): print(n, len(g.faces), 'faces', len(g.lines), 'linhas')
-FIGURAS = getattr(mapa, 'FIGURAS', []); BAKED = ['mapa', 'roof', *FIGURAS]; SIZE = 2048   # figuras: recebem luz assada, mas não fazem sombra no cenário (podem ser escondidas)
+FIGURAS = getattr(mapa, 'FIGURAS', []); EXTRAS = getattr(mapa, 'EXTRAS', []); DENS = getattr(mapa, 'DENS', {}); BAKED = ['mapa', 'roof', *EXTRAS, *FIGURAS]; SIZE = int(os.environ.get('LUZ', getattr(mapa, 'LUZ', 2048)))   # figuras: recebem luz assada, mas não fazem sombra no cenário (podem ser escondidas)
 
 def pack(gs):
     """cada face vira um retângulo no atlas de luz (prateleiras por altura)"""
     F = []
-    for g in gs:
+    for nome, g in gs:
+        k_ = DENS.get(nome, 1) # menos detalhe de luz onde não faz falta
         for i, (p, *_ ) in enumerate(g.faces):
-            e = p[1] - p[0]; L = np.linalg.norm(e); e = e / (L + 1e-9); n = np.cross(e, p[2] - p[1]); n /= np.linalg.norm(n) + 1e-9; f = np.cross(n, e); q = np.stack([(p - p[0]) @ e, (p - p[0]) @ f], 1); q -= q.min(0); s = q.max(0)
+            e = p[1] - p[0]; L = np.linalg.norm(e); e = e / (L + 1e-9); n = np.cross(e, p[2] - p[1]); n /= np.linalg.norm(n) + 1e-9; f = np.cross(n, e); q = np.stack([(p - p[0]) @ e, (p - p[0]) @ f], 1); q = (q - q.min(0)) * k_; s = q.max(0)
             if s[1] > s[0]: q = np.stack([q[:, 1], s[0] - q[:, 0]], 1); s = s[::-1]
             F.append((g, i, q, s))
     dens = 40.0
@@ -29,9 +30,9 @@ def pack(gs):
         if y + h <= SIZE: break
         dens *= .96
     print('densidade da luz: %.1f px/m' % dens)
-    for g in gs: g.lm = [None] * len(g.faces)
+    for _, g in gs: g.lm = [None] * len(g.faces)
     for k, (g, i, q, s) in enumerate(F): g.lm[i] = (np.array(pos[k]) + 1.5 + q / np.maximum(s, 1e-6) * np.array(I[k])) / SIZE
-pack([groups[n] for n in BAKED])
+pack([(n, groups[n]) for n in BAKED])
 
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 B = lambda P: np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1)
@@ -67,7 +68,7 @@ if SPP:
     ex = []
     arv = [(f'pinheiro{v}', x, mapa.height(x, z) - .1, z, s, r) for x, z, s, r, v in D['trees']] if 'trees' in D else [(D['repete'][n].get('n', n), *t) for n in mapa.extras_terreno()['extra'] for t in D['repete'][n]['l']]
     for nm, x, y, z, s, r in arv: o = bpy.data.objects.new('t', objs[nm].data); o.location = (x, -z, y); o.scale = (s,) * 3; o.rotation_euler.z = r; sc.collection.objects.link(o); ex.append(o)
-    for n, o in objs.items(): o.hide_render = n not in ('mapa', 'roof', 'longe', *TERRA)
+    for n, o in objs.items(): o.hide_render = n not in ('mapa', 'roof', 'longe', *EXTRAS, *TERRA)
     for o in inks: o.hide_render = True
     # faces brilhantes não fazem sombra sobre as próprias lâmpadas: ficam invisíveis para a luz
     gm = bpy.data.materials.new('brilho'); gm.use_nodes = True; nt = gm.node_tree; nt.nodes.clear(); out = nt.nodes.new('ShaderNodeOutputMaterial'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); nt.links.new(tr.outputs[0], out.inputs[0]); gi = nt.nodes.new('ShaderNodeTexImage'); nt.nodes.active = gi

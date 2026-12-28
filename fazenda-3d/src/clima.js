@@ -5,7 +5,7 @@ import { U } from './luz.js';
 const HORAS = ['dia', 'tarde', 'noite'];
 export function criarClima({ C, D, cena, ren, nos, cava, relevo, toque, calmo, ajustes, brilhoT }) {
   const rgb = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255], mis = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), vez = (a, k) => a.map(v => v * k);
-  const hora = () => ajustes.hora ?? C.hora, nevoa = () => ajustes.nevoa ?? C.comNevoa, chuva = () => ajustes.chuva;
+  const hora = () => ajustes.hora ?? C.hora, nevoa = () => ajustes.nevoa ?? C.comNevoa, chuva = () => ajustes.chuva ?? !!C.comChuva;
   function destino() {
     const h = C.horas[hora()], n = nevoa() ? 1 : 0, c = chuva() ? 1 : 0, cinza = a => { const m = a[0] * .3 + a[1] * .5 + a[2] * .2; return mis(a, [m * .82, m * .88, m * .94], .7 * c) };
     return {
@@ -33,7 +33,7 @@ export function criarClima({ C, D, cena, ren, nos, cava, relevo, toque, calmo, a
     // foto das alturas vista de cima, tirada uma vez: diz onde há telhado, para não chover dentro
     const N = 512, E = D.extent, mA = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'varying float y;void main(){vec4 p=modelMatrix*vec4(position,1.);y=p.y;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: 'varying float y;void main(){float h=clamp((y+4.)/84.,0.,.999)*255.;gl_FragColor=vec4(floor(h)/255.,fract(h),0.,1.);}' }), s = new THREE.Scene, c = new THREE.OrthographicCamera(-E, E, E, -E, 1, 200);
     topo = new THREE.WebGLRenderTarget(N, N, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }); c.position.set(0, 100, 0); c.up.set(0, 0, -1); c.lookAt(0, 0, 0);
-    for (const n of ['mapa', 'roof', 'chao', 'chao_teto']) if (nos[n]) { nos[n].updateWorldMatrix(true, false); const m = new THREE.Mesh(nos[n].geometry, mA); m.matrixAutoUpdate = false; m.matrix.copy(nos[n].matrixWorld); m.frustumCulled = false; s.add(m) }
+    for (const n of ['mapa', 'roof', 'chao', 'chao_teto', ...(D.assadas ?? [])]) if (nos[n]) { nos[n].updateWorldMatrix(true, false); const m = new THREE.Mesh(nos[n].geometry, mA); m.matrixAutoUpdate = false; m.matrix.copy(nos[n].matrixWorld); m.frustumCulled = false; s.add(m) }
     const antes = ren.getClearColor(new THREE.Color), alfa = ren.getClearAlpha(); ren.setClearColor(0, 1); ren.setRenderTarget(topo); ren.clear(); ren.render(s, c); ren.setRenderTarget(null); ren.setClearColor(antes, alfa); mA.dispose();
     const comum = { topo: { value: topo.texture }, ext: U.ext, olho: U.olho, desl: { value: desl }, cor, forca: forcaC, tempo }, ALT = 'uniform sampler2D topo;uniform float ext,tempo;uniform vec3 olho,desl;float alt(vec2 p){vec2 u=vec2(p.x+ext,ext-p.y)/(2.*ext);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 0.;vec4 t=textureLod(topo,u,0.);return (floor(t.r*255.+.5)+t.g)/255.*84.-4.;}';
     const inst = (pos, n, k, vs, fs) => { const g = new THREE.InstancedBufferGeometry, a = new Float32Array(n * k); for (let i = 0; i < a.length; i++) a[i] = Math.random(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('sem', new THREE.InstancedBufferAttribute(a, k)); g.instanceCount = n; const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: comum, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: vs, fragmentShader: fs })); m.frustumCulled = false; m.renderOrder = 3; cena.add(m); return m };

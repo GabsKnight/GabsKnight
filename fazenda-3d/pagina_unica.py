@@ -9,7 +9,7 @@ b64 = lambda b: base64.b64encode(b).decode()
 def embutir(n):
     b = open('modelos/' + n, 'rb').read(); gz = not n.endswith('.webp')
     return f'<script type="text/plain" id="arq-{n}"{" data-gz=1" if gz else ""}>{b64(gzip.compress(b, 9, mtime=0) if gz else b)}</script>'
-arq = '\n'.join(embutir(f'{m}/{n}') for m in ('fazenda', 'mina', 'mata') for n in ('mapa.json', 'texturas.webp', 'chao.webp', 'luzchao.webp', 'luz.webp', 'cena.glb'))
+arq = '\n'.join(embutir(f'{m}/{n}') for m in ('fazenda', 'mina', 'mata', 'aldeia') for n in ('mapa.json', 'texturas.webp', 'chao.webp', 'luzchao.webp', 'luz.webp', 'cena.glb'))
 aviso = """<script>
 // se a biblioteca 3D não carregar, avisa em vez de ficar parado
 addEventListener('error', e => { if (e.target.tagName && e.target.tagName !== 'SCRIPT') return; // fonte ou imagem que falta não impede o mapa

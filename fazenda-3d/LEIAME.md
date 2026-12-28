@@ -5,6 +5,7 @@ Mapas para andar pelo navegador, no celular ou no computador. Modelos e luz feit
 - **Fazenda na névoa:** casa mobiliada, celeiro com oficina e ferraria.
 - **Mineradora tomada:** cava a céu aberto com máquinas, corpos e zumbis, e uma mina escavada na parede norte.
 - **O mercador da estrada:** carruagem-loja puxada por um cavalo negro, numa estrada de terra no meio da mata, com o médico da peste no balcão.
+- **Aldeia da deusa:** vila nórdica cercada de paliçada, com capela e cemitério, casa do alquimista, salão, quartel, depósito, cinco casas mobiliadas e uma Gaia de galhos na praça.
 
 ## Abrir
 
@@ -15,7 +16,7 @@ Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
 
 ## Modos e ajustes
 
-**Configurações**: andar, voar (atravessa paredes e objetos) ou vista aérea; horário (dia, tarde ou noite), névoa, chuva e som. Horário e clima valem para todos os mapas.
+**Configurações**: andar, voar (atravessa paredes e objetos) ou vista aérea; horário (dia, tarde ou noite), névoa, chuva e som. Cada mapa começa com o seu clima; o que for escolhido ali vale para todos.
 **NPC**: uma aba por criatura, com a chave que mostra ou esconde. As criaturas ficam em `src/npcs.js`.
 
 | Tecla | Ação |
@@ -44,6 +45,7 @@ Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
 | `blender/mapa.py`, `pecas.py`, `texturas.py` | Fazenda e móveis |
 | `blender/mina.py`, `pecas_mina.py`, `texturas_mina.py` | Mineradora, máquinas, minérios e zumbis |
 | `blender/mata.py`, `itens.py`, `figuras.py`, `cavalo.py`, `texturas_mata.py` | Estrada e carruagem, mercadorias, mercador e cavalo |
+| `blender/aldeia.py`, `pecas_aldeia.py`, `deusa.py`, `texturas_aldeia.py` | Aldeia, móveis e objetos nórdicos, estátua |
 
 ## Alterar um mapa
 
@@ -52,6 +54,7 @@ Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
     blender/gerar.sh mina 64       # qualidade final
     blender/gerar.sh fazenda 64
     blender/gerar.sh mata 40
+    blender/gerar.sh aldeia 24
 
 O `gerar.sh` recria o `.blend`: mudanças feitas à mão no Blender não entram no mapa e são substituídas.
 

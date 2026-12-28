@@ -33,5 +33,16 @@ export const MAPAS = {
       noite: { nevoa: 0x15222a, baixo: 0x1b2b34, alto: 0x070d16, clarao: 0x557a90, forca: .7, astro: 0xc0dae2, dir: [-.5, .5, .62], longe: 0x121c1a, luzes: [[.42, .6, .84], [4.4, 3.05, 1.6], [6, 2.8, 1.0]], fundo: [.015, .025, .04], vidro: 0x1a2c35, estrelas: .8, tom: 0x55687a }
     },
     aerea: { dist: 30, alvo: [-1.5, 1, 1], lim: 30 }, fumo: 0x59605a, intro: { dist: 12.5, e: .1, a: -1.12, alvo: [-1.9, 1.2, .3] }, bruma: { op: .1 }, folha: 0x8f8a3e
+  },
+  aldeia: {
+    nome: 'Aldeia da deusa', botao: 'Chegar ao portão', resumo: 'Vila nórdica cercada de paliçada, com capela, alquimista e uma Gaia de galhos na praça.',
+    texto: 'Abra o portão e entre na vila. Todas as casas, a capela e o laboratório do alquimista têm interior, e há escadas para o alto da muralha. Melhor com fones.', telhado: ['Tirar telhados', 'Pôr telhados'],
+    tinta: 0x0c0c0d, dens: [.0085, .021], densAerea: [.0042, .0078], expoAerea: 1.35, mao: .2, raioAstro: 7, hora: 'noite', comNevoa: true, comChuva: true, abertos: [], fumo: 0x5a656c,
+    horas: {
+      dia: { nevoa: 0x9fb0b2, baixo: 0xb2c2c4, alto: 0x5c8dac, clarao: 0xfff0c8, forca: .6, astro: 0xfff6dc, dir: [-.62, .95, .5], longe: 0x42563f, luzes: [[2.0, 1.92, 1.68], [3.0, 2.2, 1.25], [5.0, 2.4, .9]], fundo: [.06, .07, .08], vidro: 0x93b2bd, halo: .4 },
+      tarde: { nevoa: 0xa07a62, baixo: 0xc98f68, alto: 0x4c5673, clarao: 0xffb860, forca: .95, astro: 0xffd494, dir: [-.62, .2, .5], longe: 0x463c2c, luzes: [[1.85, 1.17, .74], [3.5, 2.45, 1.35], [5.5, 2.5, .9]], fundo: [.04, .035, .05], vidro: 0x8a6a50, halo: .7, tom: 0xffd2aa },
+      noite: { nevoa: 0x1f2b36, baixo: 0x263541, alto: 0x0a111b, clarao: 0x6d8ba3, forca: .55, astro: 0xc4d8e2, dir: [-.62, .5, .5], longe: 0x16201f, luzes: [[.6, .78, 1.02], [3.9, 2.75, 1.5], [5.8, 2.6, .92]], fundo: [.015, .022, .034], estrelas: .8, tom: 0x55677a }
+    },
+    aerea: { dist: 62, alvo: [0, 0, 0], lim: 26 }, intro: { dist: 17, e: -.09, a: .05, alvo: [1.05, 6, 20] }, bruma: { op: .14 }, folha: 0x6a6a3e
   }
 };

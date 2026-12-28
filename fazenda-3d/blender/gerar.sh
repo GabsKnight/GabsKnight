@@ -1,5 +1,5 @@
 #!/bin/bash
-# Gera um mapa: ./gerar.sh fazenda|mina|mata [amostras]   (8 = rascunho, 64 = qualidade final)
+# Gera um mapa: ./gerar.sh fazenda|mina|mata|aldeia [amostras]   (8 = rascunho, 64 = qualidade final)
 # Requer: pip install bpy pillow numpy scipy shapely  |  Node.js com npx
 set -e; cd "$(dirname "$0")"; M=${1:-fazenda}; T=${TMPDIR:-/tmp}/mapa-$M; PY=${PY:-python3}
 if [ "$M" != fazenda ]; then MOD=$M; TEX=texturas_$M.py; else MOD=mapa; TEX=texturas.py; fi
