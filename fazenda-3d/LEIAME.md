@@ -2,7 +2,7 @@
 
 Mapas para andar pelo navegador, no celular ou no computador. Modelos e luz feitos no Blender por script, exibidos com Three.js.
 
-- **Fazenda na névoa:** casa mobiliada, celeiro com oficina e ferraria, à noite.
+- **Fazenda na névoa:** casa mobiliada, celeiro com oficina e ferraria.
 - **Mineradora tomada:** cava a céu aberto com máquinas, corpos e zumbis, e uma mina escavada na parede norte.
 - **O mercador da estrada:** carruagem-loja puxada por um cavalo negro, numa estrada de terra no meio da mata, com o médico da peste no balcão.
 
@@ -15,7 +15,7 @@ Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
 
 ## Modos e ajustes
 
-**Configurações**: andar, voar (atravessa paredes e objetos) ou vista aérea; som.
+**Configurações**: andar, voar (atravessa paredes e objetos) ou vista aérea; horário (dia, tarde ou noite), névoa, chuva e som. Horário e clima valem para todos os mapas.
 **NPC**: uma aba por criatura, com a chave que mostra ou esconde. As criaturas ficam em `src/npcs.js`.
 
 | Tecla | Ação |
@@ -24,6 +24,7 @@ Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
 | 4 | Telhados, cobertura da mina ou teto da carruagem (voando ou na vista aérea) |
 | 5, 6, 7 | Abre ou fecha Lugares, NPC, Configurações |
 | 8 | Som |
+| 9, 0, N | Horário, chuva, névoa |
 | Z, X, H | Zumbis, médico da peste, cavalo |
 | M | Voltar à escolha de mapas |
 
@@ -32,9 +33,10 @@ Depois de mudar algo, gere o arquivo de novo com `python3 pagina_unica.py`.
 | Onde | O que é |
 |---|---|
 | `index.html`, `src/main.js` | Página, menu, controles, câmera, colisões e animações |
-| `src/mapas.js` | Um registro por mapa: textos, cores do céu e da luz, câmera aérea |
+| `src/mapas.js` | Um registro por mapa: textos, cores de cada horário, câmera aérea |
 | `src/mina.js` | Zumbis e urubus da mineradora |
 | `src/mata.js` | Mercador e cavalo: olhar, falas, carinho |
+| `src/clima.js` | Dia, tarde e noite, névoa e chuva |
 | `src/luz.js` | Material: cores da luz, vento nas plantas, rocha dos paredões |
 | `src/som.js` | Sons sintetizados (nenhum arquivo de áudio) |
 | `modelos/<mapa>/` | Arquivos gerados de cada mapa |

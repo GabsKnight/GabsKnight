@@ -1,10 +1,10 @@
 // Material único do mapa. A luz foi calculada no Blender e gravada em 3 canais:
-// R = lua e céu, G = lampiões e janelas, B = fogo. Aqui só damos cor e tremulação a cada canal.
+// R = sol ou lua e céu, G = lampiões e janelas, B = fogo. Aqui só damos cor e tremulação a cada canal.
 import * as THREE from 'three';
 export const U = {
   tex: { value: null }, luz: { value: null }, luzChao: { value: null }, chao: { value: null }, ext: { value: 34 }, tempo: { value: 0 }, rajada: { value: .3 },
   cLua: { value: new THREE.Color(1.25, 1.62, 2.0) }, cLamp: { value: new THREE.Color(3.1, 2.25, 1.35) }, cFogo: { value: new THREE.Color(5.2, 2.3, .85) },
-  nevoa: { value: new THREE.Color(0x22333f) }, dens: { value: .02 }, expo: { value: 1 }, energia: { value: 1 }, mao: { value: new THREE.Vector4(0, 0, 0, 0) }, farol: { value: 0 }, farolP: { value: new THREE.Vector3() }, farolD: { value: new THREE.Vector3(1, 0, 0) }, olho: { value: new THREE.Vector3() }
+  nevoa: { value: new THREE.Color(0x22333f) }, dens: { value: .02 }, expo: { value: 1 }, fundo: { value: new THREE.Vector3() }, vidro: { value: new THREE.Vector4() }, molha: { value: 0 }, energia: { value: 1 }, mao: { value: new THREE.Vector4(0, 0, 0, 0) }, farol: { value: 0 }, farolP: { value: new THREE.Vector3() }, farolD: { value: new THREE.Vector3(1, 0, 0) }, olho: { value: new THREE.Vector3() }
 };
 const VS = `precision highp float;precision highp sampler2D;
 in vec3 position;in vec3 normal;in vec2 uv;
@@ -41,10 +41,12 @@ void main(){vec4 p=vec4(position,1.);vec3 n=normal;vL=vec2(0.);vH=position.y;
  vN=normalize(n);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
 const FS = `precision highp float;precision highp sampler2D;precision mediump sampler2DArray;
 in vec3 vI;in vec2 vUv,vL;in vec4 vC;in vec3 vN,vP;in float vH;out vec4 cor;
-uniform sampler2DArray tex;uniform sampler2D luz,luzChao,chao;uniform vec3 cLua,cLamp,cFogo,nevoa,fixa,olho,farolP,farolD;uniform float dens,tempo,farol,expo,energia;uniform vec4 mao;
+uniform sampler2DArray tex;uniform sampler2D luz,luzChao,chao;uniform vec3 cLua,cLamp,cFogo,nevoa,fixa,olho,farolP,farolD;uniform float dens,tempo,farol,expo,energia;uniform vec4 mao,vidro;uniform vec3 fundo;uniform float molha;
 void main(){float cam=floor(vC.a*255.+.5);float trem=1.+.035*sin(tempo*7.+vP.x)+.03*sin(tempo*13.7+vP.z*2.);float ftrem=1.+.09*sin(tempo*9.)+.07*sin(tempo*17.3)+.05*sin(tempo*31.);
  vec3 c;
- if(cam>14.5)c=vC.rgb*(.95+.05*trem);
+ if(cam>14.5){c=vC.rgb*(.95+.05*trem);
+  // vidraças: a azulada mostra o céu lá fora; a amarela, acesa à noite, vira vidro de dia
+  if(vC.b>vC.r&&vC.b<.45&&vC.b>.1)c=mix(c,vidro.rgb,vidro.w);else if(abs(vC.r-1.)+abs(vC.g-.7804)+abs(vC.b-.3529)<.012)c=mix(c,vidro.rgb*.5,vidro.w*.85);}
  else if(cam>13.5)c=vC.rgb*mix(vec3(.16,.17,.18),vec3(.97+.03*trem),energia);
  else{vec3 alb=vC.rgb,l;
  #ifdef CHAO
@@ -71,10 +73,17 @@ void main(){float cam=floor(vC.a*255.+.5);float trem=1.+.035*sin(tempo*7.+vP.x)+
   #endif
  #endif
   l*=l;l*=4.;// gravada em raiz quadrada, máximo 4
-  vec3 L=cLua*l.r+cLamp*l.g*trem+cFogo*l.b*ftrem;
+  float fora=smoothstep(.03,.3,l.r);
+  #if defined(CHAO)||defined(INST)
+   alb*=1.-.3*molha*fora;
+  #endif
+  vec3 L=fundo*(.72+.28*vN.y)+cLua*l.r+cLamp*l.g*trem+cFogo*l.b*ftrem;
   vec3 d=mao.xyz-vP;float q=dot(d,d);L+=vec3(1.1,.8,.5)*mao.w*(.35+.65*max(dot(vN,d)/sqrt(q+.01),0.))/(1.+q*.35);
   if(farol>0.){vec3 e=vP-farolP;float r=length(e);e/=r;float s=smoothstep(.82,.97,dot(e,farolD));L+=vec3(1.2,1.05,.75)*farol*s*(.25+.75*max(-dot(vN,e),0.))*9./(6.+r*r*.5);}
   L*=expo;L=L/(1.+.3*L);c=alb*pow(L,vec3(.4545));
+  #ifdef CHAO
+   if(molha>0.){vec3 v=normalize(olho-vP);float p=sin(vP.x*1.1+sin(vP.z*.8)*1.6)*sin(vP.z*1.3+sin(vP.x*.7)*1.4),f=pow(1.-max(v.y,0.),3.);c=mix(c,nevoa*1.25,molha*fora*smoothstep(.8,.97,vN.y)*(.1+.6*smoothstep(.35,.6,p))*(.12+.88*f));}
+  #endif
  }
  float z=length(vP-olho)*dens;c=mix(nevoa,c,exp(-z*z));cor=vec4(c,1.);}`;
 export function material(def = {}, extra = {}) {

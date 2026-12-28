@@ -2,7 +2,7 @@
 import base64, gzip, os, re
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 ler = lambda f: open(f, encoding='utf8').read()
-cod = '\n'.join('// ===== ' + f + ' =====\n' + re.sub(r"^import .* from '(\./.*|three.*)';\n", '', ler('src/' + f), flags=re.M).replace('export ', '') for f in ('luz.js', 'som.js', 'mapas.js', 'mina.js', 'mata.js', 'npcs.js', 'main.js'))
+cod = '\n'.join('// ===== ' + f + ' =====\n' + re.sub(r"^import .* from '(\./.*|three.*)';\n", '', ler('src/' + f), flags=re.M).replace('export ', '') for f in ('luz.js', 'som.js', 'mapas.js', 'mina.js', 'mata.js', 'npcs.js', 'clima.js', 'main.js'))
 cod = "import * as THREE from 'three';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\n" + cod
 assert '</script' not in cod
 b64 = lambda b: base64.b64encode(b).decode()
